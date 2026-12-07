@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
 
-for (const file of ["app.js", "v3.js", "study.js", "platform.js", "sw.js", "tests/smoke-test.mjs"]) {
+for (const file of ["app.js", "v3.js", "study.js", "platform.js", "reader-study.js", "sw.js", "tests/smoke-test.mjs"]) {
   const result = spawnSync(process.execPath, ["--check", file], { encoding: "utf8" });
   assert.equal(result.status, 0, `${file} syntax check failed: ${result.stderr}`);
 }
@@ -30,6 +30,12 @@ assert.ok(serviceWorker.includes('key.startsWith("versefinder-")'), "service wor
 assert.ok(serviceWorker.includes('addEventListener("fetch"'), "offline fetch handler must exist");
 assert.ok(serviceWorker.includes('"./study.js"'), "study tools must be included in the offline app shell");
 assert.ok(html.includes('src="study.js"'), "personal study tools must be loaded");
+assert.ok(html.includes('src="reader-study.js"'), "reader study enhancements must be loaded");
+assert.ok(reader.includes("readerDownloadBook"), "reader must offer a book download for offline use");
+assert.ok(reader.includes("fetchKjvBook"), "reader must load real KJV book data");
+assert.ok((await readFile("reader-study.js", "utf8")).includes("readerTextLarger"), "reader must provide adjustable text size");
+assert.ok((await readFile("reader-study.js", "utf8")).includes("studyPrompts"), "reader must provide guided passage reflection prompts");
+assert.ok((await readFile("reader-study.js", "utf8")).includes("savePassageNote"), "passage-linked study notes must be saveable");
 assert.ok(html.includes('src="platform.js"'), "platform enhancements must be loaded");
 const allViewsSelector = String.fromCharCode(36, 36, 40, 34, 46, 118, 105, 101, 119, 34, 41) + ".forEach";
 const singleViewSelector = String.fromCharCode(36, 40, 34, 46, 118, 105, 101, 119, 34, 41) + ".forEach";
