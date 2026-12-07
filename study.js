@@ -1,6 +1,6 @@
 /* VerseFinder Phase 2: collections and portable personal-study backups. */
 (() => {
-  const keys=["vf_favorites","vf_journal","vf_completed","vf_notes","vf_collections"];
+  const keys=["vf_favorites","vf_journal","vf_completed","vf_notes","vf_collections","vf_reader_saved_verses"];
   const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key)??JSON.stringify(fallback))}catch{return fallback}};
   const write=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
   const form=document.querySelector("#collectionForm"),nameInput=document.querySelector("#collectionName"),manager=document.querySelector("#collectionManager");
