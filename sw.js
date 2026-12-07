@@ -1,5 +1,5 @@
-const CACHE_NAME = "versefinder-v2-0-golden-horizon";
-const APP_SHELL = ["./", "./index.html", "./styles.css", "./app.js", "./v3.js", "./study.js", "./platform.js", "./manifest.webmanifest", "./icon.svg", "./versefinder-wordmark.svg"];
+const CACHE_NAME = "versefinder-v2-1-reader-study";
+const APP_SHELL = ["./", "./index.html", "./styles.css", "./app.js", "./v3.js", "./reader-study.js", "./study.js", "./platform.js", "./manifest.webmanifest", "./icon.svg", "./versefinder-wordmark.svg"];
 const APP_SHELL_URL = new URL("./index.html", self.registration.scope).href;
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL.map(path => new URL(path, self.registration.scope).href))).then(() => self.skipWaiting()));
