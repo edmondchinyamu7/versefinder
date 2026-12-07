@@ -21,7 +21,7 @@ const manifest = JSON.parse(manifestText);
 assert.ok(html.includes('rel="manifest"'), "manifest must be linked");
 assert.ok(html.includes('src="v3.js"'), "reader script must be loaded");
 assert.ok(!html.includes("\\n"), "HTML must not contain escaped line-break text");
-assert.equal(manifest.name, "VerseFinder 3.0");
+assert.equal(manifest.name, "VerseFinder — Discover the Word");
 assert.equal(manifest.display, "standalone");
 assert.ok(manifestText.includes("icon.svg"), "install icon must be configured");
 assert.ok(manifest.icons.some(icon => icon.sizes === "any" && icon.type === "image/svg+xml"), "PWA manifest must declare a scalable SVG install icon");
