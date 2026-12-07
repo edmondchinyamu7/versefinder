@@ -1,4 +1,4 @@
-const CACHE_NAME = "versefinder-v3-6-branding";
+const CACHE_NAME = "versefinder-v2-0-golden-horizon";
 const APP_SHELL = ["./", "./index.html", "./styles.css", "./app.js", "./v3.js", "./study.js", "./platform.js", "./manifest.webmanifest", "./icon.svg", "./versefinder-wordmark.svg"];
 const APP_SHELL_URL = new URL("./index.html", self.registration.scope).href;
 self.addEventListener("install", event => {
