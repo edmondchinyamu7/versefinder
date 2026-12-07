@@ -7,13 +7,9 @@
   const page = reader.querySelector(".reader-page");
   if (!toolbar || !page) return;
 
-  toolbar.insertAdjacentHTML("beforeend", `
-    <div class="reader-comfort" aria-label="Reading text size controls">
-      <span>Text size</span>
-      <button type="button" id="readerTextSmaller" aria-label="Decrease text size">A−</button>
-      <button type="button" id="readerTextLarger" aria-label="Increase text size">A+</button>
-      <button type="button" id="readerTextReset" aria-label="Reset text size">Reset</button>
-    </div>`);
+  if (!toolbar.querySelector(".reader-comfort")) {
+    toolbar.insertAdjacentHTML("beforeend", `<div class="reader-comfort" aria-label="Reading text size controls"><strong>Text size</strong><button type="button" id="readerTextSmaller" aria-label="Decrease text size">A−</button><button type="button" id="readerTextLarger" aria-label="Increase text size">A+</button><button type="button" id="readerTextReset">Reset</button></div>`);
+  }
   page.insertAdjacentHTML("afterend", `
     <section class="passage-study" id="passageStudy" aria-labelledby="passageStudyTitle">
       <div class="passage-study-heading"><div><div class="eyebrow">PAUSE · NOTICE · RESPOND</div><h2 id="passageStudyTitle">Study this passage</h2></div><span class="study-mark">✧</span></div>
