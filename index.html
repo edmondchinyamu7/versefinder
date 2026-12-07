@@ -3,8 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#211d39">
-  <title>VerseFinder — Find strength in every season</title>
+  <meta name="theme-color" content="#191a1d">
+  <meta name="description" content="Discover Scripture for every season. Read the Bible, explore verses, save meaningful passages and grow in faith with VerseFinder.">
+  <meta name="color-scheme" content="light dark">
+  <title>VerseFinder — Discover the Word. Deepen your faith.</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
@@ -44,6 +46,31 @@
           <button class="primary-button" data-go="search">Find a verse <span>→</span></button></div>
           <div class="welcome-art"><div class="sun-glow"></div><div class="open-book">✧</div><div class="art-caption">BE STILL<br><small>AND KNOW</small></div></div>
         </div>
+        <section class="home-dashboard" aria-label="Your personal Bible journey">
+          <div class="dashboard-welcome">
+            <div><div class="eyebrow">YOUR DAILY WALK</div><h2 id="homeGreeting">Welcome back.</h2><p id="homeGreetingCopy">A little time in the Word can make room for a lot of hope.</p></div>
+            <span class="dashboard-date" id="homeDate"></span>
+          </div>
+          <div class="dashboard-stats">
+            <article class="dashboard-stat"><span class="stat-icon">♡</span><div><strong id="homeSavedCount">0</strong><span>Saved verses</span></div><button type="button" data-go="favorites" aria-label="Open saved verses">↗</button></article>
+            <article class="dashboard-stat"><span class="stat-icon">✓</span><div><strong id="homePlanCount">0 / 30</strong><span>Days completed</span></div><button type="button" data-go="plan" aria-label="Open reading plan">↗</button></article>
+            <article class="dashboard-stat"><span class="stat-icon">✎</span><div><strong id="homeJournalCount">0</strong><span>Journal entries</span></div><button type="button" data-go="journal" aria-label="Open prayer journal">↗</button></article>
+          </div>
+          <div class="dashboard-focus-grid">
+            <article class="dashboard-focus continue-reading">
+              <div class="focus-topline"><span class="eyebrow">A STEADY RHYTHM</span><span class="focus-symbol">✧</span></div>
+              <h3>Keep growing in the Word.</h3><p id="homePlanCopy">Your 30-day journey is ready whenever you are.</p>
+              <div class="mini-progress"><i id="homePlanProgress"></i></div>
+              <button type="button" class="text-button" data-go="plan">Continue your reading plan →</button>
+            </article>
+            <article class="dashboard-focus journal-highlight">
+              <div class="focus-topline"><span class="eyebrow">YOUR REFLECTIONS</span><span class="focus-symbol">✎</span></div>
+              <h3 id="homeJournalTitle">A quiet place for your thoughts.</h3><p id="homeJournalCopy">Capture a prayer, a gratitude, or a lesson from today's reading.</p>
+              <button type="button" class="text-button" data-go="journal">Open prayer journal →</button>
+            </article>
+          </div>
+          <div class="home-saved-strip"><div class="section-heading"><div><div class="eyebrow">WORDS TO RETURN TO</div><h2>Kept close</h2></div><button class="text-button" data-go="favorites">View saved verses →</button></div><div id="homeSavedPreview" class="home-saved-preview"><p class="dashboard-empty">Save a verse that speaks to you and it will be waiting here.</p></div></div>
+        </section>
         <div class="section-heading"><div><div class="eyebrow">A LITTLE LIGHT FOR TODAY</div><h2>Verse of the day</h2></div><button class="text-button" id="newDaily">Another verse ↗</button></div>
         <article class="daily-card" id="dailyCard"></article>
         <div class="home-grid">

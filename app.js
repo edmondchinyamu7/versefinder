@@ -95,6 +95,29 @@ const store={get(k,d){try{return JSON.parse(localStorage.getItem("vf_"+k))??d}ca
 let favorites=store.get("favorites",[]), journal=store.get("journal",[]), completed=store.get("completed",[]), activeTopic="";
 function toast(s){let t=$("#toast");t.textContent=s;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2100)}
 function verseCard(v){let saved=favorites.includes(v.ref);return `<article class="verse-item"><div class="verse-text">${escapeHtml(v.text)}</div><div class="verse-ref">${escapeHtml(v.ref.toUpperCase())} · KJV</div><div class="verse-actions"><button class="action-button ${saved?'saved':''}" data-fav="${v.ref}">${saved?'♥ Saved':'♡ Save'}</button><button class="action-button" data-copy="${v.ref}">▢ Copy</button><button class="action-button" data-share="${v.ref}">↗ Share</button><button class="action-button" data-open-ref="${escapeHtml(v.ref)}">Read in Bible →</button><button class="action-button" data-collection-verse="${escapeHtml(v.ref)}" type="button">＋ Collection</button></div></article>`}
+function renderHomeDashboard(){
+ const now=new Date(),hour=now.getHours();
+ const greeting=hour<12?"Good morning.":hour<18?"Good afternoon.":"Good evening.";
+ const greetingNode=$("#homeGreeting"),dateNode=$("#homeDate");
+ if(greetingNode)greetingNode.textContent=greeting;
+ if(dateNode)dateNode.textContent=now.toLocaleDateString(undefined,{weekday:"long",month:"short",day:"numeric"});
+ const saved=$("#homeSavedCount"),planCount=$("#homePlanCount"),journalCount=$("#homeJournalCount");
+ if(saved)saved.textContent=String(favorites.length);
+ if(planCount)planCount.textContent=completed.length+" / "+plan.length;
+ if(journalCount)journalCount.textContent=String(journal.length);
+ const progress=$("#homePlanProgress"),copy=$("#homePlanCopy");
+ const percent=Math.min(100,Math.round(completed.length/plan.length*100));
+ if(progress)progress.style.width=percent+"%";
+ if(copy)copy.textContent=completed.length?percent+"% complete · "+(plan.length-completed.length)+" readings left in your 30-day journey.":"Start with one short reading. Your progress is saved on this device.";
+ const latest=journal[0],journalTitle=$("#homeJournalTitle"),journalCopy=$("#homeJournalCopy");
+ if(journalTitle)journalTitle.textContent=latest?(latest.title||"Your latest reflection"):"A quiet place for your thoughts.";
+ if(journalCopy)journalCopy.textContent=latest?(latest.text.length>105?latest.text.slice(0,102)+"…":latest.text):"Capture a prayer, a gratitude, or a lesson from today's reading.";
+ const preview=$("#homeSavedPreview");
+ if(preview){
+  const savedVerses=verses.filter(v=>favorites.includes(v.ref)).slice(0,2);
+  preview.innerHTML=savedVerses.length?savedVerses.map(v=>'<article class="home-saved-item"><p>'+escapeHtml(v.text.length>145?v.text.slice(0,142)+"…":v.text)+'</p><strong>'+escapeHtml(v.ref.toUpperCase())+' · KJV</strong><button type="button" data-open-ref="'+escapeHtml(v.ref)+'">Read verse →</button></article>').join(""):'<p class="dashboard-empty">Save a verse that speaks to you and it will be waiting here.</p>';
+ }
+}
 function daily(){let n=new Date();let v=verses[(n.getFullYear()*366+Math.floor((n-new Date(n.getFullYear(),0,0))/86400000))%verses.length];$("#dailyCard").innerHTML=`<div class="verse-text">${escapeHtml(v.text)}</div><div class="verse-ref">${escapeHtml(v.ref.toUpperCase())} · KJV</div><div class="verse-actions"><button class="action-button ${favorites.includes(v.ref)?'saved':''}" data-fav="${v.ref}">${favorites.includes(v.ref)?'♥ Saved':'♡ Save verse'}</button><button class="action-button" data-copy="${v.ref}">▢ Copy</button><button class="action-button" data-share="${v.ref}">↗ Share</button></div>`}
 function renderTopics(target){$(target).innerHTML=topics.map(([name,icon,desc])=>`<button class="topic-card" data-topic="${name}"><span class="topic-icon">${icon}</span><strong>${name}</strong><small>${desc}</small></button>`).join("")}
 function normalizeReference(input){
@@ -133,11 +156,11 @@ async function renderSearch(){
  $("#resultsMeta").textContent=`${found.length} ${found.length===1?'verse':'verses'} found${activeTopic?' in '+activeTopic:''}`;
  $("#searchResults").innerHTML=found.length?found.map(verseCard).join(""):'<div class="verse-item">No matching verses in the built-in collection. Try a Bible reference such as <strong>John 10:10</strong> to look it up online.</div>';
 }
-function renderFavorites(){let arr=verses.filter(v=>favorites.includes(v.ref));$("#favoriteResults").innerHTML=arr.length?arr.map(verseCard).join(""):'<div class="verse-item">Your saved verses will appear here. Tap ♡ on any verse to keep it close.</div>';$("#favCount").textContent=favorites.length}
+function renderFavorites(){let arr=verses.filter(v=>favorites.includes(v.ref));$("#favoriteResults").innerHTML=arr.length?arr.map(verseCard).join(""):'<div class="verse-item">Your saved verses will appear here. Tap ♡ on any verse to keep it close.</div>';$("#favCount").textContent=favorites.length;renderHomeDashboard()}
 let editingJournalIndex=null;
-function renderJournal(){let box=$("#journalEntries");box.innerHTML=journal.length?journal.map((e,i)=>`<article class="journal-entry"><div class="journal-entry-actions"><button class="edit-entry" data-edit-journal="${i}" type="button">Edit</button><button class="delete-entry" data-delete="${i}" type="button">Delete ×</button></div><strong>${escapeHtml(e.title||'Untitled entry')}</strong><small>${e.date}</small><p>${escapeHtml(e.text)}</p></article>`).join(""):'<p class="results-meta">Your journal is waiting for your first entry.</p>'}
+function renderJournal(){let box=$("#journalEntries");box.innerHTML=journal.length?journal.map((e,i)=>`<article class="journal-entry"><div class="journal-entry-actions"><button class="edit-entry" data-edit-journal="${i}" type="button">Edit</button><button class="delete-entry" data-delete="${i}" type="button">Delete ×</button></div><strong>${escapeHtml(e.title||'Untitled entry')}</strong><small>${e.date}</small><p>${escapeHtml(e.text)}</p></article>`).join(""):'<p class="results-meta">Your journal is waiting for your first entry.</p>';renderHomeDashboard()}
 function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function renderPlan(){let count=completed.length;$("#planProgress").textContent=`${count} of ${plan.length} completed`;$("#progressFill").style.width=(count/plan.length*100)+"%";$("#planDays").innerHTML=plan.map((p,i)=>`<div class="plan-day ${completed.includes(i)?'done':''}"><button class="day-check" data-day="${i}">${completed.includes(i)?'✓':''}</button><div><strong>Day ${i+1} · ${p[0]}</strong><small>Read ${p[1]} · KJV</small></div><span class="day-ref">${completed.includes(i)?'COMPLETED':'READING'}</span></div>`).join("")}
+function renderPlan(){let count=completed.length;$("#planProgress").textContent=`${count} of ${plan.length} completed`;$("#progressFill").style.width=(count/plan.length*100)+"%";$("#planDays").innerHTML=plan.map((p,i)=>`<div class="plan-day ${completed.includes(i)?'done':''}"><button class="day-check" data-day="${i}">${completed.includes(i)?'✓':''}</button><div><strong>Day ${i+1} · ${p[0]}</strong><small>Read ${p[1]} · KJV</small></div><span class="day-ref">${completed.includes(i)?'COMPLETED':'READING'}</span></div>`).join("");renderHomeDashboard()}
 function closeMobileMore(){const panel=$("#mobileMorePanel"),backdrop=$("#mobileMoreBackdrop"),trigger=$("#mobileMore");if(panel)panel.classList.remove("open");if(panel)panel.setAttribute("aria-hidden","true");if(backdrop)backdrop.hidden=true;if(trigger){trigger.setAttribute("aria-expanded","false");if(document.activeElement&&panel?.contains(document.activeElement))trigger.focus()}}
 function navigate(view){const target=$("#view-"+view);if(!target){console.warn("VerseFinder: section not found",view);return false}$$(".view").forEach(x=>x.classList.toggle("active",x===target));$$(".nav-item[data-view]").forEach(x=>x.classList.toggle("active",x.dataset.view===view));closeMobileMore();if(view==="favorites")renderFavorites();if(view==="journal")renderJournal();if(view==="plan")renderPlan();if(view==="reader"&&typeof window.vfLoadReaderChapter==="function")window.vfLoadReaderChapter();window.scrollTo({top:0,behavior:"smooth"});return true}
 window.navigate=navigate;
@@ -164,4 +187,4 @@ $("#journalForm").addEventListener("submit",e=>{e.preventDefault();let title=$("
 function toggleTheme(){document.body.classList.toggle("dark");const dark=document.body.classList.contains("dark");store.set("dark",dark);["#themeToggle","#headerTheme"].forEach(selector=>{const button=$(selector);if(button)button.setAttribute("aria-pressed",String(dark))})}
 $("#themeToggle").onclick=toggleTheme;$("#headerTheme").onclick=toggleTheme;if(store.get("dark",false)){document.body.classList.add("dark");["#themeToggle","#headerTheme"].forEach(selector=>$(selector)?.setAttribute("aria-pressed","true"))}
 $("#todayLabel").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
-renderTopics("#homeTopics");renderTopics("#allTopics");daily();renderSearch();renderFavorites();renderJournal();renderPlan();
+renderTopics("#homeTopics");renderTopics("#allTopics");daily();renderSearch();renderFavorites();renderJournal();renderPlan();renderHomeDashboard();
