@@ -17,6 +17,7 @@
       <label class="reader-jump-label">Verse <input id="readerVerseNumber" type="number" min="1" value="1" inputmode="numeric" aria-label="Verse number"></label>
       <button class="primary-button reader-jump-button" id="readerGoToVerse" type="button">Go to verse</button>
       <button class="action-button" id="readerDownloadBook" type="button">↓ Download book</button>
+      <div class="reader-comfort" aria-label="Reading text size controls"><strong>Text size</strong><button type="button" id="readerTextSmaller" aria-label="Decrease text size">A−</button><button type="button" id="readerTextLarger" aria-label="Increase text size">A+</button><button type="button" id="readerTextReset">Reset</button></div>
     </div>
     <div class="reader-status" id="readerStatus" role="status">Choose a book and chapter to begin.</div>
     <article class="reader-page"><h2 id="readerHeading">Genesis 1</h2><div id="readerVerses" class="reader-verses"></div></article>
