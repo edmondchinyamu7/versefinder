@@ -23,6 +23,7 @@ module.exports = {
         const staticFiles = [
           "app.js",
           "v3.js",
+          "reader-study.js",
           "study.js",
           "platform.js",
           "sw.js",
