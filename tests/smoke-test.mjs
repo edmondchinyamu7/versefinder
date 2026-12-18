@@ -99,3 +99,9 @@ assert.ok(styles.includes(".reader-jump-label"), "reader verse navigation must h
 assert.ok(app.includes("Continue in hope"), "30-day reading plan must be included");
 assert.ok(readme.includes("permission is required"), "copyright boundary must be documented");
 console.log("VerseFinder 3.0 smoke tests passed.");
+
+assert.ok(app.includes('data-fav="${escapeHtml(v.ref)}"'), "verse references must be escaped in HTML attributes");
+assert.ok(app.includes("function escapeHtml(s){return String(s).replace"), "HTML escaping must safely handle non-string backup values");
+assert.ok(app.includes('<small>${escapeHtml(e.date||"")}</small>'), "journal dates must be escaped before HTML rendering");
+assert.ok(study.includes("entry.text.length>20000"), "backup restore must validate journal entry content");
+assert.ok(study.includes("data.vf_notes"), "backup restore must validate study note records");

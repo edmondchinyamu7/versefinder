@@ -23,9 +23,13 @@
     const objectKeys=["vf_notes","vf_collections","vf_saved_verse_data"];
     for(const key of arrayKeys)if(data[key]!==undefined&&!Array.isArray(data[key]))throw new Error("The backup contains invalid "+key+" data.");
     for(const key of objectKeys)if(data[key]!==undefined&&(!data[key]||typeof data[key]!=="object"||Array.isArray(data[key])))throw new Error("The backup contains invalid "+key+" data.");
-    if(data.vf_collections)for(const item of Object.values(data.vf_collections))if(!item||typeof item.name!=="string"||!Array.isArray(item.refs))throw new Error("One of the saved collections is invalid.");
+    if(data.vf_collections)for(const item of Object.values(data.vf_collections))if(!item||typeof item.name!=="string"||item.name.length>160||!Array.isArray(item.refs)||item.refs.some(ref=>typeof ref!=="string"||ref.length>180))throw new Error("One of the saved collections is invalid.");
     if(data.vf_saved_verse_data)for(const item of Object.values(data.vf_saved_verse_data))if(!item||typeof item.ref!=="string"||typeof item.text!=="string")throw new Error("One of the saved verses is invalid.");
-    if(data.vf_favorites&&data.vf_favorites.some(ref=>typeof ref!=="string"))throw new Error("The backup contains an invalid saved-verse reference.");
+    if(data.vf_favorites&&data.vf_favorites.some(ref=>typeof ref!=="string"||ref.length>180))throw new Error("The backup contains an invalid saved-verse reference.");
+    if(data.vf_journal)for(const entry of data.vf_journal)if(!entry||typeof entry!=="object"||typeof entry.text!=="string"||entry.text.length>20000||(entry.title!==undefined&&typeof entry.title!=="string")||(entry.date!==undefined&&typeof entry.date!=="string"))throw new Error("One of the journal entries is invalid.");
+    if(data.vf_completed&&data.vf_completed.some(day=>!Number.isInteger(day)||day<0||day>29))throw new Error("The reading-plan progress contains an invalid day.");
+    if(data.vf_notes)for(const note of Object.values(data.vf_notes))if(!note||typeof note!=="object"||Array.isArray(note)||(note.note!==undefined&&typeof note.note!=="string")||(note.highlighted!==undefined&&typeof note.highlighted!=="boolean"))throw new Error("One of the study notes is invalid.");
+    if(data.vf_reader_saved_verses)for(const verse of data.vf_reader_saved_verses)if(!verse||typeof verse!=="object"||typeof verse.ref!=="string"||typeof verse.text!=="string")throw new Error("One of the saved reader verses is invalid.");
     return true;
   }
   document.querySelector("#importStudyData")?.addEventListener("change",async event=>{
