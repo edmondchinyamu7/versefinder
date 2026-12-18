@@ -623,3 +623,41 @@ body.dark.high-contrast{--muted:#ded9e9;--line:#777087}
 body.high-contrast button:focus-visible,body.high-contrast a:focus-visible,body.high-contrast input:focus-visible,body.high-contrast select:focus-visible{outline:3px solid var(--purple);outline-offset:3px}
 body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 @media(max-width:650px){.personal-settings{padding:6px 16px}.preference-group{align-items:flex-start;flex-direction:column;gap:13px}.preference-control,.preference-switch{width:100%}.preference-control select{width:100%}}
+
+
+/* Phase 2 — consistent interaction, keyboard and small-screen polish */
+:where(a,button,input,select,textarea,[tabindex]):focus-visible{
+  outline:3px solid var(--purple2);
+  outline-offset:3px;
+}
+:where(button,a,input,select,textarea){scroll-margin-block:12px}
+button,.icon-button,.history-month-controls button{
+  -webkit-tap-highlight-color:transparent;
+}
+.icon-button{width:44px;height:44px}
+.primary-button,.outline-button,.action-button,
+.reader-comfort-group button,.reader-bottom-nav button,
+.history-month-controls button{
+  min-height:44px;
+}
+@media(max-width:650px){
+  .search-box{min-height:56px}
+  .search-box input{min-height:48px}
+  .reader-toolbar select,.reader-passage-row input,
+  .notebook-toolbar input,.notebook-selects select,
+  .preference-control select,.reading-goal-bottom select{
+    min-height:44px;
+  }
+  .sidebar{
+    padding-bottom:calc(7px + env(safe-area-inset-bottom));
+    bottom:calc(10px + env(safe-area-inset-bottom));
+  }
+  body{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+  .mobile-more-panel{
+    bottom:calc(94px + env(safe-area-inset-bottom));
+    max-height:min(64vh,460px);
+  }
+}
+@media(hover:hover) and (pointer:fine){
+  button:not(:disabled),a{transition:color .16s ease,background-color .16s ease,border-color .16s ease}
+}
