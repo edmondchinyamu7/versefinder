@@ -4,11 +4,11 @@
   const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key)??JSON.stringify(fallback))}catch{return fallback}};
   const write=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
   const form=document.querySelector("#collectionForm"),nameInput=document.querySelector("#collectionName"),manager=document.querySelector("#collectionManager");
-  if(!form||!manager)return;
+
   let collections=read("vf_collections",{}),activeCollection="";
   const safe=value=>String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  function render(){collections=read("vf_collections",{});manager.innerHTML=Object.entries(collections).length?Object.entries(collections).map(([id,item])=>'<div class="collection-chip"><button type="button" data-open-collection="'+safe(id)+'">'+safe(item.name)+' ('+(item.refs||[]).length+')</button><button type="button" data-delete-collection="'+safe(id)+'" aria-label="Delete '+safe(item.name)+'">×</button></div>').join(""):'<p class="results-meta">Create a collection to organise verses by topic, theme or study.</p>';}
-  form.addEventListener("submit",event=>{event.preventDefault();const name=nameInput.value.trim();if(!name)return;const id="c_"+Date.now().toString(36);collections=read("vf_collections",{});collections[id]={name,refs:[]};try{write("vf_collections",collections);nameInput.value="";render();window.alert("Collection created: "+name)}catch{window.alert("Could not save this collection. Check your browser storage.")}});
+  function render(){if(!manager)return;collections=read("vf_collections",{});manager.innerHTML=Object.entries(collections).length?Object.entries(collections).map(([id,item])=>'<div class="collection-chip"><button type="button" data-open-collection="'+safe(id)+'">'+safe(item.name)+' ('+(item.refs||[]).length+')</button><button type="button" data-delete-collection="'+safe(id)+'" aria-label="Delete '+safe(item.name)+'">×</button></div>').join(""):'<p class="results-meta">Create a collection to organise verses by topic, theme or study.</p>';}
+  form?.addEventListener("submit",event=>{event.preventDefault();const name=nameInput.value.trim();if(!name)return;const id="c_"+Date.now().toString(36);collections=read("vf_collections",{});collections[id]={name,refs:[]};try{write("vf_collections",collections);nameInput.value="";render();window.alert("Collection created: "+name)}catch{window.alert("Could not save this collection. Check your browser storage.")}});
   document.addEventListener("click",event=>{
     const add=event.target.closest("[data-collection-verse]");
     if(add){collections=read("vf_collections",{});const entries=Object.entries(collections);if(!entries.length){window.alert("Create a collection first in Saved verses.");return}const choice=window.prompt("Type the name of the collection to add this verse to:\n"+entries.map(([,x])=>x.name).join("\n"),entries[0][1].name);if(choice===null)return;const found=entries.find(([,x])=>x.name.toLowerCase()===choice.trim().toLowerCase());if(!found){window.alert("That collection was not found. Check the collection name and try again.");return}const [id,item]=found;item.refs=item.refs||[];if(!item.refs.includes(add.dataset.collectionVerse))item.refs.push(add.dataset.collectionVerse);try{write("vf_collections",collections);render();window.alert(add.dataset.collectionVerse+" added to "+item.name)}catch{window.alert("Could not save this collection update.")}}
@@ -17,6 +17,32 @@
     const del=event.target.closest("[data-delete-collection]");if(del&&window.confirm("Delete this collection? Saved verses themselves will not be deleted.")){collections=read("vf_collections",{});delete collections[del.dataset.deleteCollection];write("vf_collections",collections);render();document.querySelector("#favoriteResults").innerHTML=""}
   });
   document.querySelector("#exportStudyData")?.addEventListener("click",()=>{const payload={format:"VerseFinder study backup",version:1,exportedAt:new Date().toISOString(),data:Object.fromEntries(keys.map(key=>[key,read(key,["vf_notes","vf_collections"].includes(key)?{}:[])]))};const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const link=document.createElement("a");link.href=url;link.download="versefinder-study-backup-"+new Date().toISOString().slice(0,10)+".json";link.click();URL.revokeObjectURL(url)});
-  document.querySelector("#importStudyData")?.addEventListener("change",async event=>{const file=event.target.files?.[0];if(!file)return;try{if(file.size>5*1024*1024)throw new Error("Backup file is larger than 5 MB.");const payload=JSON.parse(await file.text());if(payload.format!=="VerseFinder study backup"||!payload.data||typeof payload.data!=="object")throw new Error("This is not a valid VerseFinder backup.");if(!window.confirm("Restore this backup? It will replace the current saved verses, notes, journal and reading progress on this device."))return;for(const key of keys){const value=payload.data[key];if(value!==undefined)write(key,value)}collections=read("vf_collections",{});render();window.location.reload()}catch(error){window.alert(error.message||"Could not restore this backup.")}finally{event.target.value=""}});
+  function validateBackupData(data){
+    if(!data||typeof data!=="object"||Array.isArray(data))throw new Error("The backup data section is invalid.");
+    const arrayKeys=["vf_favorites","vf_journal","vf_completed","vf_reader_saved_verses"];
+    const objectKeys=["vf_notes","vf_collections","vf_saved_verse_data"];
+    for(const key of arrayKeys)if(data[key]!==undefined&&!Array.isArray(data[key]))throw new Error("The backup contains invalid "+key+" data.");
+    for(const key of objectKeys)if(data[key]!==undefined&&(!data[key]||typeof data[key]!=="object"||Array.isArray(data[key])))throw new Error("The backup contains invalid "+key+" data.");
+    if(data.vf_collections)for(const item of Object.values(data.vf_collections))if(!item||typeof item.name!=="string"||!Array.isArray(item.refs))throw new Error("One of the saved collections is invalid.");
+    if(data.vf_saved_verse_data)for(const item of Object.values(data.vf_saved_verse_data))if(!item||typeof item.ref!=="string"||typeof item.text!=="string")throw new Error("One of the saved verses is invalid.");
+    if(data.vf_favorites&&data.vf_favorites.some(ref=>typeof ref!=="string"))throw new Error("The backup contains an invalid saved-verse reference.");
+    return true;
+  }
+  document.querySelector("#importStudyData")?.addEventListener("change",async event=>{
+    const file=event.target.files?.[0];if(!file)return;
+    try{
+      if(file.size>5*1024*1024)throw new Error("Backup file is larger than 5 MB.");
+      const payload=JSON.parse(await file.text());
+      if(payload.format!=="VerseFinder study backup"||!payload.data||typeof payload.data!=="object")throw new Error("This is not a valid VerseFinder backup.");
+      validateBackupData(payload.data);
+      if(!window.confirm("Restore this backup? It will replace the current saved verses, notes, journal and reading progress on this device."))return;
+      const entries=keys.filter(key=>payload.data[key]!==undefined).map(key=>[key,JSON.stringify(payload.data[key])]);
+      const previous=entries.map(([key])=>[key,localStorage.getItem(key)]);
+      try{for(const [key,value] of entries)localStorage.setItem(key,value)}
+      catch(error){for(const [key,value] of previous){try{if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value)}catch{}}throw new Error("Could not restore the backup. Your existing study data was preserved where browser storage allowed.");}
+      collections=read("vf_collections",{});render();window.location.reload();
+    }catch(error){window.alert(error.message||"Could not restore this backup.");}
+    finally{event.target.value="";}
+  });
   render();
 })();

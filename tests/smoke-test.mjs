@@ -67,6 +67,11 @@ assert.ok(serviceWorker.includes("APP_SHELL_URL"), "offline navigation must have
 assert.ok(study.includes("vf_collections"), "custom verse collections must be stored locally");
 assert.ok(study.includes("VerseFinder study backup"), "personal study backup export and restore must be supported");
 assert.ok(study.includes("exportStudyData") && study.includes("importStudyData"), "backup controls must be wired");
+assert.ok(!study.includes('if(!form||!manager)return;'), "backup import/export must still initialize if collection controls are absent");
+assert.ok(study.includes("function validateBackupData(data)"), "backup restore must validate the data schema before writing");
+assert.ok(study.includes("const previous=entries.map"), "backup restore must retain prior values for rollback if storage fails");
+assert.ok(study.includes("Array.isArray(data[key])"), "backup restore must reject invalid array fields");
+
 assert.ok(app.includes("data-edit-journal"), "journal entries must support editing");
 assert.ok(app.includes("data-collection-verse"), "verse cards must offer collection saving");
 assert.ok(reader.includes("readerDownloadBook"), "reader must offer a book download for offline use");
