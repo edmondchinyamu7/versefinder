@@ -372,3 +372,25 @@ body.mobile-menu-open{overflow:hidden}
 .reader-resume small{font-size:10px;color:var(--muted)}
 .reader-resume .eyebrow{font-size:9px}
 @media(max-width:520px){.reader-resume{align-items:stretch;flex-direction:column}.reader-resume .action-button{width:100%}}
+
+
+/* Daily reading goal and private reading streak */
+.reading-goal-card{margin:14px 0 18px;padding:19px 21px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(125deg,var(--surface),var(--soft));box-shadow:0 8px 24px #211d1608}
+.reading-goal-top,.reading-goal-meta,.reading-goal-bottom,.reading-streak-stats{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.reading-goal-top h3{font:600 21px 'Playfair Display',serif;margin:6px 0 4px;color:var(--ink)}
+.reading-goal-top p{font-size:11px;color:var(--muted);margin:0}
+.reading-streak{flex:none;padding:8px 11px;border-radius:30px;background:#f3ead7;color:#76581f;font-size:12px;font-weight:700}
+.reading-goal-progress{margin:16px 0 13px}
+.reading-goal-meta{font-size:11px;color:var(--muted);margin-bottom:8px}
+.reading-goal-meta strong{color:var(--ink);font-size:12px}
+.reading-goal-progress .progress-track{height:8px}
+.reading-goal-bottom{flex-wrap:wrap}
+.reading-goal-bottom label{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:11px}
+.reading-goal-bottom select{padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit}
+.reading-streak-stats{justify-content:flex-start;gap:18px}
+.reading-streak-stats span{display:grid;gap:2px;color:var(--muted);font-size:9px}
+.reading-streak-stats strong{font:600 17px 'Playfair Display',serif;color:var(--ink)}
+.reading-goal-note{display:block;margin-top:12px;color:var(--muted);font-size:9px}
+.plan-reading-goal{margin:0 0 17px}
+body.dark .reading-streak{background:#443923;color:#f0d9a8}
+@media(max-width:520px){.reading-goal-card{padding:16px}.reading-goal-top{align-items:flex-start}.reading-goal-bottom{align-items:flex-start;flex-direction:column}.reading-streak-stats{width:100%}}

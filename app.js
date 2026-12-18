@@ -138,6 +138,32 @@ const plan=[
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const store={get(k,d){try{return JSON.parse(localStorage.getItem("vf_"+k))??d}catch{return d}},set(k,v){localStorage.setItem("vf_"+k,JSON.stringify(v))}};
 let favorites=store.get("favorites",[]), journal=store.get("journal",[]), completed=store.get("completed",[]), activeTopic="";
+let readingGoal=Math.min(5,Math.max(1,Number(store.get("reading_goal",1))||1));
+let readingActivity=store.get("reading_activity",{});
+if(!readingActivity||typeof readingActivity!=="object"||Array.isArray(readingActivity))readingActivity={};
+function localDayKey(date=new Date()){const y=date.getFullYear(),m=String(date.getMonth()+1).padStart(2,"0"),d=String(date.getDate()).padStart(2,"0");return y+"-"+m+"-"+d}
+function todayReadingCount(){const items=readingActivity[localDayKey()];return Array.isArray(items)?new Set(items.filter(n=>Number.isInteger(n)&&n>=0&&n<plan.length)).size:0}
+function readingStreaks(){
+ const counts=Object.entries(readingActivity).filter(([day,items])=>/^\\d{4}-\\d{2}-\\d{2}$/.test(day)&&Array.isArray(items)&&new Set(items).size>=readingGoal).map(([day])=>day).sort();
+ const met=new Set(counts);let current=0, longest=0, run=0;
+ const cursor=new Date();cursor.setHours(12,0,0,0);
+ if(!met.has(localDayKey(cursor)))cursor.setDate(cursor.getDate()-1);
+ while(met.has(localDayKey(cursor))){current++;cursor.setDate(cursor.getDate()-1)}
+ if(counts.length){const first=new Date(counts[0]+"T12:00:00");const last=new Date(counts[counts.length-1]+"T12:00:00");const day=new Date(first);while(day<=last){if(met.has(localDayKey(day))){run++;longest=Math.max(longest,run)}else run=0;day.setDate(day.getDate()+1)}}
+ return {current,longest};
+}
+function renderReadingGoal(target){
+ const node=$(target);if(!node)return;
+ const count=todayReadingCount(),percent=Math.min(100,Math.round(count/readingGoal*100)),streak=readingStreaks();
+ node.innerHTML='<div class="reading-goal-top"><div><div class="eyebrow">YOUR DAILY RHYTHM</div><h3>Today in the Word</h3><p>'+ (count>=readingGoal?'You reached today’s goal. Well done!':'A little progress, one reading at a time.')+'</p></div><span class="reading-streak">🔥 '+streak.current+' day'+(streak.current===1?'':'s')+'</span></div><div class="reading-goal-progress"><div class="reading-goal-meta"><strong>'+count+' of '+readingGoal+' readings</strong><span>'+percent+'%</span></div><div class="progress-track"><i style="width:'+percent+'%"></i></div></div><div class="reading-goal-bottom"><label>Daily target <select data-reading-goal aria-label="Daily reading goal">'+[1,2,3,5].map(n=>'<option value="'+n+'" '+(readingGoal===n?'selected':'')+'>'+n+' reading'+(n===1?'':'s')+'</option>').join("")+'</select></label><div class="reading-streak-stats"><span><strong>'+streak.current+'</strong> Current streak</span><span><strong>'+streak.longest+'</strong> Best streak</span></div></div><small class="reading-goal-note">Your reading activity is saved privately on this device.</small>';
+}
+function recordReadingActivity(dayIndex,completedNow){
+ const today=localDayKey(),items=Array.isArray(readingActivity[today])?[...readingActivity[today]]:[];
+ if(completedNow&&!items.includes(dayIndex))items.push(dayIndex);
+ if(!completedNow){const index=items.indexOf(dayIndex);if(index>=0)items.splice(index,1)}
+ if(items.length)readingActivity[today]=items;else delete readingActivity[today];
+ store.set("reading_activity",readingActivity);
+}
 let savedVerseData=store.get("saved_verse_data",{});
 if(!savedVerseData||typeof savedVerseData!=="object"||Array.isArray(savedVerseData))savedVerseData={};
 // Restore complete verse text for reader-saved verses before rendering the saved list.
@@ -160,6 +186,7 @@ function renderHomeDashboard(){
  const percent=Math.min(100,Math.round(completed.length/plan.length*100));
  if(progress)progress.style.width=percent+"%";
  if(copy)copy.textContent=completed.length?percent+"% complete · "+(plan.length-completed.length)+" readings left in your 30-day journey.":"Start with one short reading. Your progress is saved on this device.";
+ renderReadingGoal("#homeReadingGoal");
  const latest=journal[0],journalTitle=$("#homeJournalTitle"),journalCopy=$("#homeJournalCopy");
  if(journalTitle)journalTitle.textContent=latest?(latest.title||"Your latest reflection"):"A quiet place for your thoughts.";
  if(journalCopy)journalCopy.textContent=latest?(latest.text.length>105?latest.text.slice(0,102)+"…":latest.text):"Capture a prayer, a gratitude, or a lesson from today's reading.";
@@ -211,7 +238,7 @@ function renderFavorites(){let arr=verses.filter(v=>favorites.includes(v.ref));$
 let editingJournalIndex=null;
 function renderJournal(){let box=$("#journalEntries");box.innerHTML=journal.length?journal.map((e,i)=>`<article class="journal-entry"><div class="journal-entry-actions"><button class="edit-entry" data-edit-journal="${i}" type="button">Edit</button><button class="delete-entry" data-delete="${i}" type="button">Delete ×</button></div><strong>${escapeHtml(e.title||'Untitled entry')}</strong><small>${escapeHtml(e.date||"")}</small><p>${escapeHtml(e.text)}</p></article>`).join(""):'<p class="results-meta">Your journal is waiting for your first entry.</p>';renderHomeDashboard()}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function renderPlan(){let count=completed.length;$("#planProgress").textContent=`${count} of ${plan.length} completed`;$("#progressFill").style.width=(count/plan.length*100)+"%";$("#planDays").innerHTML=plan.map((p,i)=>`<div class="plan-day ${completed.includes(i)?'done':''}"><button class="day-check" data-day="${i}">${completed.includes(i)?'✓':''}</button><div><strong>Day ${i+1} · ${p[0]}</strong><small>Read ${p[1]} · KJV</small></div><span class="day-ref">${completed.includes(i)?'COMPLETED':'READING'}</span></div>`).join("");renderHomeDashboard()}
+function renderPlan(){renderReadingGoal("#planReadingGoal");let count=completed.length;$("#planProgress").textContent=`${count} of ${plan.length} completed`;$("#progressFill").style.width=(count/plan.length*100)+"%";$("#planDays").innerHTML=plan.map((p,i)=>`<div class="plan-day ${completed.includes(i)?'done':''}"><button class="day-check" data-day="${i}">${completed.includes(i)?'✓':''}</button><div><strong>Day ${i+1} · ${p[0]}</strong><small>Read ${p[1]} · KJV</small></div><span class="day-ref">${completed.includes(i)?'COMPLETED':'READING'}</span></div>`).join("");renderHomeDashboard()}
 function closeMobileMore(){const panel=$("#mobileMorePanel"),backdrop=$("#mobileMoreBackdrop"),trigger=$("#mobileMore");if(panel)panel.classList.remove("open");if(panel)panel.setAttribute("aria-hidden","true");if(backdrop)backdrop.hidden=true;if(trigger){trigger.setAttribute("aria-expanded","false");if(document.activeElement&&panel?.contains(document.activeElement))trigger.focus()}}
 function navigate(view){const target=$("#view-"+view);if(!target){console.warn("VerseFinder: section not found",view);return false}$$(".view").forEach(x=>x.classList.toggle("active",x===target));$$(".nav-item[data-view]").forEach(x=>x.classList.toggle("active",x.dataset.view===view));closeMobileMore();if(view==="favorites")renderFavorites();if(view==="journal")renderJournal();if(view==="plan")renderPlan();if(view==="reader"&&typeof window.vfLoadReaderChapter==="function")window.vfLoadReaderChapter();window.scrollTo({top:0,behavior:"smooth"});return true}
 window.navigate=navigate;
@@ -245,6 +272,7 @@ document.addEventListener("keydown",e=>{
  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
 });
 document.addEventListener("click",event=>{const viewButton=event.target.closest("[data-view]");if(viewButton){event.preventDefault();navigate(viewButton.dataset.view);return}const goButton=event.target.closest("[data-go]");if(goButton){event.preventDefault();navigate(goButton.dataset.go)}});
+document.addEventListener("change",event=>{const goal=event.target.closest("[data-reading-goal]");if(!goal)return;readingGoal=Math.min(5,Math.max(1,Number(goal.value)||1));store.set("reading_goal",readingGoal);renderReadingGoal("#homeReadingGoal");renderReadingGoal("#planReadingGoal")});
 document.addEventListener("click",async e=>{
  let openRef=e.target.closest("[data-open-ref]");if(openRef){const reference=openRef.dataset.openRef;navigate("reader");if(typeof window.vfOpenReference==="function"){const opened=await window.vfOpenReference(reference);if(!opened)toast("Could not open "+reference+" in the reader")}else{toast("The Bible reader is still loading")}}
  let fav=e.target.closest("[data-fav]");if(fav){
@@ -263,7 +291,7 @@ document.addEventListener("click",async e=>{
  let cp=e.target.closest("[data-copy]");if(cp){let v=verses.find(x=>x.ref===cp.dataset.copy);try{await navigator.clipboard.writeText(`${v.text} — ${v.ref} (KJV)`);toast("Verse copied")}catch{toast("Copy is not available in this browser")}}
  let sh=e.target.closest("[data-share]");if(sh){let v=verses.find(x=>x.ref===sh.dataset.share);let msg=`${v.text} — ${v.ref} (KJV)`;if(navigator.share){navigator.share({title:"VerseFinder",text:msg}).catch(()=>{})}else{try{await navigator.clipboard.writeText(msg);toast("Verse copied to share")}catch{toast(msg)}}}
  let tp=e.target.closest("[data-topic]");if(tp){activeTopic=tp.dataset.topic;$("#searchInput").value="";navigate("search");renderSearch()}
- let day=e.target.closest("[data-day]");if(day){let i=+day.dataset.day;completed=completed.includes(i)?completed.filter(x=>x!==i):[...completed,i];store.set("completed",completed);renderPlan()}
+ let day=e.target.closest("[data-day]");if(day){let i=+day.dataset.day;const markingComplete=!completed.includes(i);completed=markingComplete?[...completed,i]:completed.filter(x=>x!==i);store.set("completed",completed);recordReadingActivity(i,markingComplete);renderPlan();renderHomeDashboard()}
  let edit=e.target.closest("[data-edit-journal]");if(edit){editingJournalIndex=Number(edit.dataset.editJournal);const entry=journal[editingJournalIndex];$("#journalTitle").value=entry.title||"";$("#journalText").value=entry.text||"";$("#journalForm").querySelector("button[type=submit],button").textContent="Update entry →";$("#journalTitle").focus();return}
  let del=e.target.closest("[data-delete]");if(del){journal.splice(+del.dataset.delete,1);store.set("journal",journal);if(editingJournalIndex!==null){editingJournalIndex=null;$("#journalForm").reset();$("#journalForm").querySelector("button[type=submit],button").textContent="Save entry →"}renderJournal();toast("Entry deleted")}
 });
