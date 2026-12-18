@@ -333,3 +333,38 @@ function toggleTheme(){document.body.classList.toggle("dark");const dark=documen
 $("#themeToggle").onclick=toggleTheme;$("#headerTheme").onclick=toggleTheme;if(store.get("dark",false)){document.body.classList.add("dark");["#themeToggle","#headerTheme"].forEach(selector=>$(selector)?.setAttribute("aria-pressed","true"))}
 $("#todayLabel").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
 renderTopics("#homeTopics");renderTopics("#allTopics");daily();renderSearch();renderFavorites();renderJournal();renderPlan();renderHomeDashboard();
+const personalPreferenceDefaults={defaultView:"home",reducedMotion:false,highContrast:false};
+const personalPreferences={...personalPreferenceDefaults,...store.get("personal_preferences",{})};
+const allowedStartViews=["home","reader","search","plan","notebook"];
+if(!allowedStartViews.includes(personalPreferences.defaultView))personalPreferences.defaultView="home";
+function applyPersonalPreferences(){
+ document.body.classList.toggle("reduce-motion",Boolean(personalPreferences.reducedMotion));
+ document.body.classList.toggle("high-contrast",Boolean(personalPreferences.highContrast));
+ const start=$("#defaultStartView"),motion=$("#reduceMotion"),contrast=$("#highContrast");
+ if(start)start.value=personalPreferences.defaultView;
+ if(motion)motion.checked=Boolean(personalPreferences.reducedMotion);
+ if(contrast)contrast.checked=Boolean(personalPreferences.highContrast);
+}
+function savePersonalPreferences(){
+ store.set("personal_preferences",personalPreferences);
+ applyPersonalPreferences();
+}
+applyPersonalPreferences();
+$("#defaultStartView")?.addEventListener("change",event=>{
+ const value=event.target.value;
+ personalPreferences.defaultView=allowedStartViews.includes(value)?value:"home";
+ savePersonalPreferences();
+ toast("Start page preference saved");
+});
+$("#reduceMotion")?.addEventListener("change",event=>{
+ personalPreferences.reducedMotion=event.target.checked;
+ savePersonalPreferences();
+});
+$("#highContrast")?.addEventListener("change",event=>{
+ personalPreferences.highContrast=event.target.checked;
+ savePersonalPreferences();
+});
+document.addEventListener("DOMContentLoaded",()=>{
+ const preferred=personalPreferences.defaultView;
+ if(preferred!=="home")navigate(preferred);
+});

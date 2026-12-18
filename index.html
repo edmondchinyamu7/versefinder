@@ -27,6 +27,7 @@
       <button class="nav-item mobile-secondary" data-view="journal" type="button"><span class="nav-icon" aria-hidden="true">✎</span><span>Prayer journal</span></button>
       <button class="nav-item mobile-secondary" data-view="plan" type="button"><span class="nav-icon" aria-hidden="true">▤</span><span>Reading plan</span></button>
       <button class="nav-item mobile-secondary" data-view="history" type="button"><span class="nav-icon" aria-hidden="true">▦</span><span>Reading history</span></button>
+      <button class="nav-item mobile-secondary" data-view="settings" type="button"><span class="nav-icon" aria-hidden="true">⚙</span><span>Settings</span></button>
       <button class="nav-item mobile-secondary" data-view="notebook" type="button"><span class="nav-icon" aria-hidden="true">✧</span><span>Study notebook</span></button>
       <div class="sidebar-bottom">
         <div class="verse-mini">“Thy word is a lamp unto my feet, and a light unto my path.”<small>PSALM 119:105 · KJV</small></div>
@@ -146,6 +147,25 @@
         <section class="history-list-card"><div class="section-heading"><div><div class="eyebrow">RECENT ACTIVITY</div><h2>Last 30 days</h2></div></div><div id="historyDailyList" class="history-daily-list"></div></section>
         <p class="history-privacy-note">This history is stored on this device. It is not synced to an online account.</p>
       </section>
+      <section class="view" id="view-settings">
+        <div class="page-intro"><div class="eyebrow">MAKE IT YOURS</div><h1>Settings.</h1><p>Choose how VerseFinder opens and make reading more comfortable.</p></div>
+        <section class="personal-settings" aria-label="Personal preferences">
+          <div class="preference-group"><div><h2>Start page</h2><p>Choose the section VerseFinder opens when you launch it.</p></div>
+            <label class="preference-control" for="defaultStartView">Open VerseFinder on
+              <select id="defaultStartView">
+                <option value="home">Home</option><option value="reader">Read Bible</option><option value="search">Find a verse</option><option value="plan">Reading plan</option><option value="notebook">Study notebook</option>
+              </select>
+            </label>
+          </div>
+          <div class="preference-group"><div><h2>Reduced motion</h2><p>Reduce interface movement and animated transitions.</p></div>
+            <label class="preference-switch"><input id="reduceMotion" type="checkbox"><span>Use reduced motion</span></label>
+          </div>
+          <div class="preference-group"><div><h2>High contrast</h2><p>Strengthen text and border contrast to make controls easier to distinguish.</p></div>
+            <label class="preference-switch"><input id="highContrast" type="checkbox"><span>Use high contrast</span></label>
+          </div>
+          <p class="settings-note">These preferences are saved only in this browser on this device. Your notes, highlights and reading history remain unchanged.</p>
+        </section>
+      </section>
       <footer>VerseFinder <span>·</span> Made for moments that matter.</footer>
     </main>
   </div>
@@ -159,6 +179,7 @@
       <button type="button" data-view="journal"><span>✎</span><strong>Prayer journal</strong><small>Your thoughts and prayers</small></button>
       <button type="button" data-view="plan"><span>▤</span><strong>Reading plan</strong><small>Build a daily rhythm</small></button>
       <button type="button" data-view="history"><span>▦</span><strong>Reading history</strong><small>Your activity calendar</small></button>
+      <button type="button" data-view="settings"><span>⚙</span><strong>Settings</strong><small>Personalise your experience</small></button>
       <button type="button" data-view="notebook"><span>✧</span><strong>Study notebook</strong><small>Your notes and highlights</small></button>
     </div>
   </section>

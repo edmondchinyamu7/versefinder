@@ -606,3 +606,20 @@ body.dark .notebook-badge.badge-saved{background:#263b2a;border-color:#3b5b40;co
   .notebook-selects label{flex:1}
   .notebook-selects select{width:100%}
 }
+
+/* Personal preferences */
+.personal-settings{max-width:850px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:8px 24px;box-shadow:var(--shadow)}
+.preference-group{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:22px 0;border-bottom:1px solid var(--line)}
+.preference-group:last-of-type{border-bottom:0}
+.preference-group h2{font:600 19px 'Playfair Display',serif;margin:0 0 6px;color:var(--ink)}
+.preference-group p{font-size:12px;line-height:1.6;color:var(--muted);margin:0;max-width:440px}
+.preference-control{display:grid;gap:7px;min-width:190px;font-size:11px;font-weight:700;color:var(--muted)}
+.preference-control select{min-height:40px;padding:8px 11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.preference-switch{display:flex;align-items:center;gap:10px;min-width:190px;font-size:12px;font-weight:700;color:var(--ink);cursor:pointer}
+.preference-switch input{width:19px;height:19px;accent-color:var(--purple)}
+.settings-note{padding:14px 0 8px;font-size:11px;line-height:1.7;color:var(--muted)}
+body.high-contrast{--muted:#514b60;--line:#827b91}
+body.dark.high-contrast{--muted:#ded9e9;--line:#777087}
+body.high-contrast button:focus-visible,body.high-contrast a:focus-visible,body.high-contrast input:focus-visible,body.high-contrast select:focus-visible{outline:3px solid var(--purple);outline-offset:3px}
+body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+@media(max-width:650px){.personal-settings{padding:6px 16px}.preference-group{align-items:flex-start;flex-direction:column;gap:13px}.preference-control,.preference-switch{width:100%}.preference-control select{width:100%}}
