@@ -6,7 +6,7 @@ for (const file of ["app.js", "v3.js", "study.js", "platform.js", "sw.js", "test
   const result = spawnSync(process.execPath, ["--check", file], { encoding: "utf8" });
   assert.equal(result.status, 0, `${file} syntax check failed: ${result.stderr}`);
 }
-const [html, manifestText, serviceWorker, reader, readme, app, styles, study, platform] = await Promise.all([
+const [html, manifestText, serviceWorker, reader, readme, app, styles, study, platform, readerStudy] = await Promise.all([
   readFile("index.html", "utf8"),
   readFile("manifest.webmanifest", "utf8"),
   readFile("sw.js", "utf8"),
@@ -15,7 +15,8 @@ const [html, manifestText, serviceWorker, reader, readme, app, styles, study, pl
   readFile("app.js", "utf8"),
   readFile("styles.css", "utf8"),
   readFile("study.js", "utf8"),
-  readFile("platform.js", "utf8")
+  readFile("platform.js", "utf8"),
+  readFile("reader-study.js", "utf8")
 ]);
 const manifest = JSON.parse(manifestText);
 assert.ok(html.includes('rel="manifest"'), "manifest must be linked");
@@ -24,9 +25,9 @@ assert.ok(html.includes('src="reader-study.js"'), "guided passage study tools mu
 assert.ok(serviceWorker.includes('"./reader-study.js"'), "guided passage study tools must be cached for offline use");
 assert.ok(serviceWorker.includes('versefinder-v3-0-reader-study'), "reader update must use a fresh service-worker cache version");
 assert.ok(study.includes('"vf_reader_saved_verses"'), "legacy reader-saved verse data must remain restorable from portable backups");
-assert.ok(reader.includes("Selecting a verse only opens the study panel"), "selecting a verse must not save it without the user's action");
-assert.ok(reader.includes('paragraph.setAttribute("role", "group")'), "reader verses must not expose nested interactive controls inside a button role");
-assert.ok(reader.includes("if (readerVerses)"), "guided study must tolerate a reader view without a verse container");
+assert.ok(readerStudy.includes("Selecting a verse only opens the study panel"), "selecting a verse must not save it without the user's action");
+assert.ok(readerStudy.includes('paragraph.setAttribute("role", "group")'), "reader verses must not expose nested interactive controls inside a button role");
+assert.ok(readerStudy.includes("if (readerVerses)"), "guided study must tolerate a reader view without a verse container");
 
 assert.ok(!html.includes("\\n"), "HTML must not contain escaped line-break text");
 assert.equal(manifest.name, "VerseFinder — Discover the Word");
