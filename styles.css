@@ -355,3 +355,11 @@ body.dark .welcome{background:radial-gradient(circle at 82% 28%,rgba(197,160,75,
 
 /* Keep the page still while the mobile navigation sheet is open. */
 body.mobile-menu-open{overflow:hidden}
+
+
+/* Passage study notes — clear autosave feedback and a quiet character counter. */
+.passage-note-footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.passage-note-footer #passageNoteStatus{flex:1 1 180px}
+.passage-note-count{font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}
+#passageNote{width:100%;max-width:100%;resize:vertical;line-height:1.65}
+@media(max-width:520px){.passage-note-footer{align-items:flex-start}.passage-note-footer .primary-button{width:100%}}

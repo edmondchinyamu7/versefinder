@@ -22,12 +22,12 @@
         <article><span>03 · APPLY</span><h3>How can you respond?</h3><p>Is there a belief, attitude, or practical action you can carry into today?</p></article>
       </div>
       <label class="passage-note-label" for="passageNote">My study notes</label>
-      <textarea id="passageNote" rows="4" placeholder="Write what you noticed, questions you have, or how you want to respond…" disabled></textarea>
-      <div class="passage-note-footer"><span id="passageNoteStatus" role="status">Select a verse to add a note.</span><button class="primary-button" id="savePassageNote" type="button" disabled>Save note</button></div>
+      <textarea id="passageNote" rows="4" maxlength="10000" placeholder="Write what you noticed, questions you have, or how you want to respond…" disabled></textarea>
+      <div class="passage-note-footer"><span id="passageNoteStatus" role="status" aria-live="polite">Select a verse to add a note.</span><span id="passageNoteCount" class="passage-note-count">0 / 10,000</span><button class="primary-button" id="savePassageNote" type="button" disabled>Save note</button></div>
       <p class="study-disclaimer">These are personal reflection prompts, not a substitute for reading the full chapter or consulting trusted Bible study resources.</p>
     </section>`);
 
-  const noteStore = () => { try { const value = JSON.parse(localStorage.getItem("vf_notes") || "{}"); return value && typeof value === "object" ? value : {}; } catch { return {}; } };
+  const noteStore = () => { try { const value = JSON.parse(localStorage.getItem("vf_notes") || "{}"); return value && typeof value === "object" && !Array.isArray(value) ? value : {}; } catch { return {}; } };
   let selected = null;
   let fontSize = Number(localStorage.getItem("vf_reader_font_size")) || 19;
   const applySize = () => {
@@ -67,7 +67,8 @@
     const notes = noteStore();
     $("#passageNote").disabled = false;
     $("#passageNote").value = notes[reference]?.note || "";
-    $("#passageNoteStatus").textContent = notes[reference]?.note ? "Your saved note is ready to edit." : "Your note stays on this device.";
+    $("#passageNoteStatus").textContent = notes[reference]?.note ? "Saved on this device · ready to edit." : "Auto-saves on this device as you type.";
+    $("#passageNoteCount").textContent = $("#passageNote").value.length.toLocaleString() + " / 10,000";
     $("#savePassageNote").disabled = false;
     $("#passageStudyTitle").textContent = "Study " + reference;
   }
@@ -95,19 +96,28 @@
       selectVerse(paragraph);
     });
   }
-  $("#savePassageNote").addEventListener("click", () => {
-    if (!selected) return;
+  function saveCurrentNote(showConfirmation = false) {
+    if (!selected) return false;
     const notes = noteStore();
-    const note = $("#passageNote").value.trim();
+    const note = $("#passageNote").value;
     const previous = notes[selected.reference] || {};
     notes[selected.reference] = { ...previous, note, updatedAt: new Date().toISOString() };
     try {
       localStorage.setItem("vf_notes", JSON.stringify(notes));
-      $("#passageNoteStatus").textContent = note ? "Note saved on this device." : "Note cleared.";
+      $("#passageNoteStatus").textContent = note.trim()
+        ? (showConfirmation ? "Note saved on this device." : "All changes saved on this device.")
+        : "Note cleared on this device.";
+      return true;
     } catch {
       $("#passageNoteStatus").textContent = "Could not save. Your device storage may be full.";
+      return false;
     }
+  }
+  $("#passageNote").addEventListener("input", () => {
+    $("#passageNoteCount").textContent = $("#passageNote").value.length.toLocaleString() + " / 10,000";
+    saveCurrentNote();
   });
+  $("#savePassageNote").addEventListener("click", () => saveCurrentNote(true));
   document.addEventListener("click", event => {
     const open = event.target.closest("[data-open-ref]");
     if (open) {
