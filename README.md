@@ -12,7 +12,7 @@ A responsive Bible discovery and reading app, built with plain HTML, CSS and Jav
 - Downloaded KJV books are cached in IndexedDB for subsequent offline reading, with a reader control to save a complete book for offline use.
 - Organise saved verses into custom collections.
 - Edit existing prayer-journal entries.
-- Export and restore a JSON backup of favourites, collections, notes, journal entries and reading-plan progress.
+- Export and restore a JSON backup of favourites, reader-saved passage text, collections, notes, journal entries and reading-plan progress.
 
 ## Run locally
 Serve this folder over localhost (for example, with VS Code Live Server). Service workers require HTTPS or localhost. Opening the HTML file directly still allows the basic app to run, but offline installation will not be enabled.
