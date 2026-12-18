@@ -25,6 +25,9 @@ assert.ok(html.includes('src="reader-study.js"'), "guided passage study tools mu
 assert.ok(serviceWorker.includes('"./reader-study.js"'), "guided passage study tools must be cached for offline use");
 assert.ok(serviceWorker.includes('versefinder-v3-0-reader-study'), "reader update must use a fresh service-worker cache version");
 assert.ok(study.includes('"vf_reader_saved_verses"'), "legacy reader-saved verse data must remain restorable from portable backups");
+assert.ok(study.includes('"vf_saved_verse_data"'), "saved verse text snapshots must be included in portable backups");
+assert.ok(app.includes('store.get("saved_verse_data",{})'), "reader-saved verse text must be restored after reload");
+assert.ok(app.includes('store.set("saved_verse_data",savedVerseData)'), "saved verse text must be persisted when a verse is saved");
 assert.ok(readerStudy.includes("Selecting a verse only opens the study panel"), "selecting a verse must not save it without the user's action");
 assert.ok(readerStudy.includes('paragraph.setAttribute("role", "group")'), "reader verses must not expose nested interactive controls inside a button role");
 assert.ok(readerStudy.includes("if (readerVerses)"), "guided study must tolerate a reader view without a verse container");

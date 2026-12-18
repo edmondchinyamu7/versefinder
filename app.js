@@ -138,6 +138,12 @@ const plan=[
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const store={get(k,d){try{return JSON.parse(localStorage.getItem("vf_"+k))??d}catch{return d}},set(k,v){localStorage.setItem("vf_"+k,JSON.stringify(v))}};
 let favorites=store.get("favorites",[]), journal=store.get("journal",[]), completed=store.get("completed",[]), activeTopic="";
+let savedVerseData=store.get("saved_verse_data",{});
+if(!savedVerseData||typeof savedVerseData!=="object"||Array.isArray(savedVerseData))savedVerseData={};
+// Restore complete verse text for reader-saved verses before rendering the saved list.
+Object.values(savedVerseData).forEach(verse=>{
+ if(verse&&verse.ref&&verse.text&&!verses.some(item=>item.ref===verse.ref))verses.push(verse);
+});
 function toast(s){let t=$("#toast");t.textContent=s;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2100)}
 function verseCard(v){let saved=favorites.includes(v.ref);return `<article class="verse-item"><div class="verse-text">${escapeHtml(v.text)}</div><div class="verse-ref">${escapeHtml(v.ref.toUpperCase())} · KJV</div><div class="verse-actions"><button class="action-button ${saved?'saved':''}" data-fav="${v.ref}">${saved?'♥ Saved':'♡ Save'}</button><button class="action-button" data-copy="${v.ref}">▢ Copy</button><button class="action-button" data-share="${v.ref}">↗ Share</button><button class="action-button" data-open-ref="${escapeHtml(v.ref)}">Read in Bible →</button><button class="action-button" data-collection-verse="${escapeHtml(v.ref)}" type="button">＋ Collection</button></div></article>`}
 function renderHomeDashboard(){
@@ -241,7 +247,19 @@ document.addEventListener("keydown",e=>{
 document.addEventListener("click",event=>{const viewButton=event.target.closest("[data-view]");if(viewButton){event.preventDefault();navigate(viewButton.dataset.view);return}const goButton=event.target.closest("[data-go]");if(goButton){event.preventDefault();navigate(goButton.dataset.go)}});
 document.addEventListener("click",async e=>{
  let openRef=e.target.closest("[data-open-ref]");if(openRef){const reference=openRef.dataset.openRef;navigate("reader");if(typeof window.vfOpenReference==="function"){const opened=await window.vfOpenReference(reference);if(!opened)toast("Could not open "+reference+" in the reader")}else{toast("The Bible reader is still loading")}}
- let fav=e.target.closest("[data-fav]");if(fav){let r=fav.dataset.fav;favorites=favorites.includes(r)?favorites.filter(x=>x!==r):[...favorites,r];store.set("favorites",favorites);daily();renderFavorites();renderSearch();toast(favorites.includes(r)?"Verse saved":"Removed from saved verses")}
+ let fav=e.target.closest("[data-fav]");if(fav){
+  let r=fav.dataset.fav;
+  if(favorites.includes(r)){
+   favorites=favorites.filter(x=>x!==r);
+   delete savedVerseData[r];
+   store.set("saved_verse_data",savedVerseData);
+  }else{
+   favorites=[...favorites,r];
+   const verse=verses.find(x=>x.ref===r);
+   if(verse){savedVerseData[r]={ref:verse.ref,text:verse.text,topics:Array.isArray(verse.topics)?verse.topics:[]};store.set("saved_verse_data",savedVerseData)}
+  }
+  store.set("favorites",favorites);daily();renderFavorites();renderSearch();toast(favorites.includes(r)?"Verse saved":"Removed from saved verses")
+ }
  let cp=e.target.closest("[data-copy]");if(cp){let v=verses.find(x=>x.ref===cp.dataset.copy);try{await navigator.clipboard.writeText(`${v.text} — ${v.ref} (KJV)`);toast("Verse copied")}catch{toast("Copy is not available in this browser")}}
  let sh=e.target.closest("[data-share]");if(sh){let v=verses.find(x=>x.ref===sh.dataset.share);let msg=`${v.text} — ${v.ref} (KJV)`;if(navigator.share){navigator.share({title:"VerseFinder",text:msg}).catch(()=>{})}else{try{await navigator.clipboard.writeText(msg);toast("Verse copied to share")}catch{toast(msg)}}}
  let tp=e.target.closest("[data-topic]");if(tp){activeTopic=tp.dataset.topic;$("#searchInput").value="";navigate("search");renderSearch()}
