@@ -27,6 +27,7 @@
       <button class="nav-item mobile-secondary" data-view="journal" type="button"><span class="nav-icon" aria-hidden="true">✎</span><span>Prayer journal</span></button>
       <button class="nav-item mobile-secondary" data-view="plan" type="button"><span class="nav-icon" aria-hidden="true">▤</span><span>Reading plan</span></button>
       <button class="nav-item mobile-secondary" data-view="history" type="button"><span class="nav-icon" aria-hidden="true">▦</span><span>Reading history</span></button>
+      <button class="nav-item mobile-secondary" data-view="notebook" type="button"><span class="nav-icon" aria-hidden="true">✧</span><span>Study notebook</span></button>
       <div class="sidebar-bottom">
         <div class="verse-mini">“Thy word is a lamp unto my feet, and a light unto my path.”<small>PSALM 119:105 · KJV</small></div>
         <button id="themeToggle" class="theme-toggle">☼ <span>Switch appearance</span></button>
@@ -112,6 +113,12 @@
         <div class="plan-progress"><div><strong id="planProgress">0 of 30 completed</strong><span>Every step counts.</span></div><div class="progress-track"><i id="progressFill"></i></div></div>
         <div id="planDays" class="plan-days"></div>
       </section>
+      <section class="view" id="view-notebook">
+        <div class="page-intro"><div class="eyebrow">YOUR PERSONAL STUDY SPACE</div><h1>Study notebook.</h1><p>Keep your verse notes and highlighted passages together. Everything stays on this device.</p></div>
+        <div class="notebook-toolbar"><label for="notebookSearch">Search your notes</label><input id="notebookSearch" type="search" placeholder="Search a verse, reference or note…"><div class="notebook-filters" role="group" aria-label="Filter study notes"><button type="button" class="active" data-notebook-filter="all">All</button><button type="button" data-notebook-filter="notes">Notes</button><button type="button" data-notebook-filter="highlights">Highlights</button></div></div>
+        <div class="notebook-count" id="notebookCount" aria-live="polite"></div><div class="notebook-entries" id="notebookEntries"></div>
+        <p class="history-privacy-note">Your notes and highlights are private to this browser. Include them in your study backup from Saved verses.</p>
+      </section>
       <section class="view" id="view-history">
         <div class="page-intro"><div class="eyebrow">YOUR READING JOURNEY</div><h1>Reading history.</h1><p>Look back at the days you checked off your 30-day reading plan and the goals you reached.</p></div>
         <section class="history-summary" id="historySummary" aria-live="polite"></section>
@@ -137,6 +144,7 @@
       <button type="button" data-view="journal"><span>✎</span><strong>Prayer journal</strong><small>Your thoughts and prayers</small></button>
       <button type="button" data-view="plan"><span>▤</span><strong>Reading plan</strong><small>Build a daily rhythm</small></button>
       <button type="button" data-view="history"><span>▦</span><strong>Reading history</strong><small>Your activity calendar</small></button>
+      <button type="button" data-view="notebook"><span>✧</span><strong>Study notebook</strong><small>Your notes and highlights</small></button>
     </div>
   </section>
   <div id="toast" class="toast" role="status"></div>
@@ -144,6 +152,7 @@
   <script src="v3.js"></script>
   <script src="reader-study.js"></script>
   <script src="study.js"></script>
+  <script src="notebook.js"></script>
   <script src="platform.js"></script>
 </body>
 </html>

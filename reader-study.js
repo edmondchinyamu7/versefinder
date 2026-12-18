@@ -62,7 +62,8 @@
     $("#passageActions").innerHTML = `
       <button type="button" class="action-button" data-fav="${safe(reference)}">♡ Save verse</button>
       <button type="button" class="action-button" data-copy="${safe(reference)}">Copy verse</button>
-      <button type="button" class="action-button" data-share="${safe(reference)}">Share verse</button>`;
+      <button type="button" class="action-button" data-share="${safe(reference)}">Share verse</button>
+      <button type="button" class="action-button" id="togglePassageHighlight">${notes[reference]?.highlighted ? "★ Highlighted" : "☆ Highlight verse"}</button>`;
     $("#studyPrompts").hidden = false;
     const notes = noteStore();
     $("#passageNote").disabled = false;
@@ -71,6 +72,7 @@
     $("#passageNoteCount").textContent = $("#passageNote").value.length.toLocaleString() + " / 10,000";
     $("#savePassageNote").disabled = false;
     $("#passageStudyTitle").textContent = "Study " + reference;
+    $("#selectedPassage").classList.toggle("passage-is-highlighted", !!notes[reference]?.highlighted);
   }
 
   const makeVersesKeyboardAccessible = () => reader.querySelectorAll(".reader-verse").forEach(paragraph => {
@@ -118,6 +120,23 @@
     saveCurrentNote();
   });
   $("#savePassageNote").addEventListener("click", () => saveCurrentNote(true));
+  document.addEventListener("click", event => {
+    const toggle = event.target.closest("#togglePassageHighlight");
+    if (!toggle || !selected) return;
+    const notes = noteStore();
+    const previous = notes[selected.reference] || {};
+    previous.highlighted = !previous.highlighted;
+    previous.updatedAt = new Date().toISOString();
+    notes[selected.reference] = previous;
+    try {
+      localStorage.setItem("vf_notes", JSON.stringify(notes));
+      toggle.textContent = previous.highlighted ? "★ Highlighted" : "☆ Highlight verse";
+      $("#selectedPassage").classList.toggle("passage-is-highlighted", previous.highlighted);
+      $("#passageNoteStatus").textContent = previous.highlighted ? "Verse highlighted on this device." : "Highlight removed.";
+    } catch {
+      $("#passageNoteStatus").textContent = "Could not save this highlight. Check your browser storage.";
+    }
+  });
   document.addEventListener("click", event => {
     const open = event.target.closest("[data-open-ref]");
     if (open) {
