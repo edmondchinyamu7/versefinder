@@ -21,7 +21,7 @@
     <div class="reader-status" id="readerStatus" role="status">Choose a book and chapter to begin.</div>
     <section class="downloads-panel" aria-labelledby="downloadsHeading">
       <div class="downloads-heading"><div><div class="eyebrow">READ WITHOUT DATA</div><h2 id="downloadsHeading">Offline downloads</h2><p id="downloadSummary">Checking saved Bible books…</p></div><span class="downloads-mark" aria-hidden="true">↓</span></div>
-      <div class="downloads-controls"><button class="primary-button" id="downloadAllBooks" type="button">↓ Download full Bible</button><button class="action-button" id="refreshDownloads" type="button">Refresh list</button></div>
+      <div class="downloads-controls"><button class="primary-button" id="downloadAllBooks" type="button">↓ Download full Bible</button><button class="action-button" id="retryFailedBooks" type="button" hidden>Retry failed books</button><button class="action-button" id="refreshDownloads" type="button">Refresh list</button></div>
       <div class="download-progress" id="downloadProgress" role="status" aria-live="polite">Books you open or download are saved on this device.</div>
       <div class="downloaded-books" id="downloadedBooks"><p class="results-meta">Loading saved books…</p></div>
       <p class="downloads-footnote">Downloads are stored in this browser on this device. They do not sync to other devices. Browser storage can be cleared by device or browser settings.</p>
@@ -45,8 +45,11 @@
   $("#readerNext").addEventListener("click", () => moveChapter(1));
   $("#readerGoToVerse").addEventListener("click", goToVerse);
   let downloadCancelled=false, downloadRunning=false;
+  let failedBooks=[];
   const downloadProgress=$("#downloadProgress"), downloadedBooks=$("#downloadedBooks");
+  const retryFailedButton=$("#retryFailedBooks");
   async function refreshDownloads(){
+    try {
     const saved=await window.vfOfflineBooks.list();
     const estimate=await window.vfOfflineBooks.storage();
     const bytes=saved.reduce((total,item)=>total+item.bytes,0);
@@ -56,6 +59,11 @@
     downloadedBooks.innerHTML=saved.length?saved.map(item=>'<div class="download-book-row"><div><strong>'+escapeText(item.name)+'</strong><small>'+item.verses.toLocaleString()+' verses · '+formatBytes(item.bytes)+'</small></div><button class="action-button download-remove" type="button" data-remove-book="'+escapeText(item.name)+'">Remove</button></div>').join(""):'<p class="results-meta">No complete books saved yet. Download a book or the full Bible while connected.</p>';
     const current=saved.some(item=>item.name===currentBook);
     $("#readerDownloadBook").textContent=current?"✓ Book saved":"↓ Download book";
+    } catch(error) {
+      $("#downloadSummary").textContent="Could not read offline storage. Your saved books have not been changed.";
+      downloadedBooks.innerHTML='<p class="results-meta">Storage is temporarily unavailable. Try refreshing this list.</p>';
+      downloadProgress.textContent="Offline storage could not be read. Check browser storage settings and try again.";
+    }
   }
   async function downloadOne(name){
     const rows=await window.fetchKjvBook(name);
@@ -64,6 +72,7 @@
   }
   $("#readerDownloadBook").addEventListener("click", async () => {
     const button=$("#readerDownloadBook"),status=$("#readerStatus");
+    if(downloadRunning){status.textContent="A full Bible download is already running. Wait for it to finish or cancel it first.";return;}
     button.disabled=true;button.textContent="Saving…";status.textContent="Saving "+currentBook+" for offline reading…";
     try{const count=await downloadOne(currentBook);status.textContent=currentBook+" is ready offline ("+count.toLocaleString()+" verses).";await refreshDownloads()}
     catch(error){status.textContent="Download failed. Check your connection and try again."}
@@ -74,8 +83,11 @@
     if(downloadRunning){downloadCancelled=true;button.disabled=true;downloadProgress.textContent="Stopping after the current book…";return}
     if(!confirm("Download all 66 KJV books to this device? This uses internet data and browser storage."))return;
     downloadRunning=true;downloadCancelled=false;button.textContent="Cancel download";
+    $("#readerDownloadBook").disabled=true;
+    let queue=[],completed=0,failed=[];
+    try {
     const existing=new Set((await window.vfOfflineBooks.list()).map(item=>item.name));
-    const queue=books.filter(name=>!existing.has(name));let completed=0,failed=[];
+    queue=books.filter(name=>!existing.has(name));
     for(const name of queue){
       if(downloadCancelled)break;
       downloadProgress.textContent="Downloading "+name+" · "+(completed+1)+" of "+queue.length+" remaining";
@@ -84,8 +96,30 @@
       downloadProgress.textContent="Saved "+completed+" of "+queue.length+" remaining books"+(failed.length?" · "+failed.length+" failed":"");
       await refreshDownloads();
     }
-    downloadRunning=false;downloadCancelled=false;button.disabled=false;button.textContent="↓ Download full Bible";
+    failedBooks=failed;
+    retryFailedButton.hidden=!failedBooks.length;
     downloadProgress.textContent=failed.length?"Finished with "+failed.length+" unavailable book(s): "+failed.join(", "):"Download complete. "+(await window.vfOfflineBooks.list()).length+" books are saved on this device.";
+    } catch(error) {
+      downloadProgress.textContent="The download could not start or finish because offline storage is unavailable. Try again when ready.";
+    } finally {
+      downloadRunning=false;downloadCancelled=false;button.disabled=false;button.textContent="↓ Download full Bible";
+      $("#readerDownloadBook").disabled=false;
+    }
+  });
+  retryFailedButton.addEventListener("click",async()=>{
+    if(downloadRunning||!failedBooks.length)return;
+    downloadRunning=true;downloadCancelled=false;
+    retryFailedButton.disabled=true;$("#downloadAllBooks").textContent="Cancel retry";$("#readerDownloadBook").disabled=true;
+    const queue=[...failedBooks],stillFailed=[];
+    for(let i=0;i<queue.length;i++){
+      if(downloadCancelled) { stillFailed.push(...queue.slice(i)); break; }
+      const name=queue[i];downloadProgress.textContent="Retrying "+name+" · "+(i+1)+" of "+queue.length;
+      try{await downloadOne(name)}catch(error){stillFailed.push(name)}
+      await refreshDownloads();
+    }
+    failedBooks=stillFailed;retryFailedButton.hidden=!failedBooks.length;
+    retryFailedButton.disabled=false;$("#downloadAllBooks").textContent="↓ Download full Bible";$("#readerDownloadBook").disabled=false;
+    downloadRunning=false;downloadProgress.textContent=failedBooks.length?"Still unavailable: "+failedBooks.join(", "):"All previously failed books are now saved.";
   });
   $("#refreshDownloads").addEventListener("click",refreshDownloads);
   downloadedBooks.addEventListener("click",async event=>{
