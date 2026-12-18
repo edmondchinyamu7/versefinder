@@ -25,6 +25,7 @@ module.exports = {
           "v3.js",
           "reader-study.js",
           "study.js",
+          "notebook.js",
           "platform.js",
           "sw.js",
           "styles.css",

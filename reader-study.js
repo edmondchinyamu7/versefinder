@@ -8,7 +8,7 @@
   if (!toolbar || !page) return;
 
   if (!toolbar.querySelector(".reader-comfort")) {
-    toolbar.insertAdjacentHTML("beforeend", `<div class="reader-comfort" aria-label="Reading text size controls"><strong>Text size</strong><button type="button" id="readerTextSmaller" aria-label="Decrease text size">A−</button><button type="button" id="readerTextLarger" aria-label="Increase text size">A+</button><button type="button" id="readerTextReset">Reset</button></div>`);
+    toolbar.insertAdjacentHTML("beforeend", `<div class="reader-comfort" aria-label="Reading comfort controls"><div class="reader-comfort-group"><strong>Text size</strong><button type="button" id="readerTextSmaller" aria-label="Decrease text size">A−</button><button type="button" id="readerTextLarger" aria-label="Increase text size">A+</button><button type="button" id="readerTextReset">Reset</button></div><div class="reader-comfort-group"><strong>Spacing</strong><button type="button" class="reader-spacing-btn" data-line-height="1.6">Compact</button><button type="button" class="reader-spacing-btn" data-line-height="1.85">Balanced</button><button type="button" class="reader-spacing-btn" data-line-height="2.15">Relaxed</button></div><button type="button" id="readerFocusToggle" class="action-button reader-focus-btn" aria-pressed="false">Focus mode</button></div>`);
   }
   page.insertAdjacentHTML("afterend", `
     <section class="passage-study" id="passageStudy" aria-labelledby="passageStudyTitle">
@@ -30,6 +30,8 @@
   const noteStore = () => { try { const value = JSON.parse(localStorage.getItem("vf_notes") || "{}"); return value && typeof value === "object" && !Array.isArray(value) ? value : {}; } catch { return {}; } };
   let selected = null;
   let fontSize = Number(localStorage.getItem("vf_reader_font_size")) || 19;
+  let lineHeight = Number(localStorage.getItem("vf_reader_line_height")) || 1.85;
+  let focusMode = localStorage.getItem("vf_reader_focus") === "true";
   const applySize = () => {
     fontSize = Math.max(16, Math.min(28, fontSize));
     page.style.setProperty("--reader-font-size", fontSize + "px");
@@ -37,10 +39,36 @@
     $("#readerTextSmaller").disabled = fontSize <= 16;
     $("#readerTextLarger").disabled = fontSize >= 28;
   };
+  const applySpacing = () => {
+    lineHeight = [1.6, 1.85, 2.15].includes(lineHeight) ? lineHeight : 1.85;
+    page.style.setProperty("--reader-line-height", String(lineHeight));
+    try { localStorage.setItem("vf_reader_line_height", String(lineHeight)); } catch {}
+    toolbar.querySelectorAll(".reader-spacing-btn").forEach(btn => {
+      const active = Number(btn.dataset.lineHeight) === lineHeight;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-pressed", String(active));
+    });
+  };
+  const applyFocusMode = () => {
+    document.body.classList.toggle("reader-focus-mode", focusMode);
+    const focusBtn = $("#readerFocusToggle");
+    if (focusBtn) {
+      focusBtn.classList.toggle("active", focusMode);
+      focusBtn.setAttribute("aria-pressed", String(focusMode));
+      focusBtn.textContent = focusMode ? "Exit focus" : "Focus mode";
+    }
+    try { localStorage.setItem("vf_reader_focus", String(focusMode)); } catch {}
+  };
   $("#readerTextSmaller").addEventListener("click", () => { fontSize -= 1; applySize(); });
   $("#readerTextLarger").addEventListener("click", () => { fontSize += 1; applySize(); });
-  $("#readerTextReset").addEventListener("click", () => { fontSize = 19; applySize(); });
+  $("#readerTextReset").addEventListener("click", () => { fontSize = 19; lineHeight = 1.85; applySize(); applySpacing(); });
+  toolbar.querySelectorAll(".reader-spacing-btn").forEach(btn => {
+    btn.addEventListener("click", () => { lineHeight = Number(btn.dataset.lineHeight); applySpacing(); });
+  });
+  $("#readerFocusToggle")?.addEventListener("click", () => { focusMode = !focusMode; applyFocusMode(); });
   applySize();
+  applySpacing();
+  applyFocusMode();
 
   const safe = value => String(value).replace(/[&<>"']/g, char => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[char]));
   function selectVerse(paragraph) {
@@ -57,6 +85,7 @@
     if (typeof verses !== "undefined" && !verses.some(item => item.ref === reference)) verses.push({ ref: reference, text, topics: ["Bible reader"] });
     reader.querySelectorAll(".reader-verse.study-selected").forEach(item => item.classList.remove("study-selected"));
     paragraph.classList.add("study-selected");
+    const notes = noteStore();
     $("#selectedPassage").innerHTML = '<strong>' + safe(reference) + ' · KJV</strong><p>' + safe(text) + '</p>';
     $("#passageActions").hidden = false;
     $("#passageActions").innerHTML = `
@@ -65,7 +94,6 @@
       <button type="button" class="action-button" data-share="${safe(reference)}">Share verse</button>
       <button type="button" class="action-button" id="togglePassageHighlight">${notes[reference]?.highlighted ? "★ Highlighted" : "☆ Highlight verse"}</button>`;
     $("#studyPrompts").hidden = false;
-    const notes = noteStore();
     $("#passageNote").disabled = false;
     $("#passageNote").value = notes[reference]?.note || "";
     $("#passageNoteStatus").textContent = notes[reference]?.note ? "Saved on this device · ready to edit." : "Auto-saves on this device as you type.";

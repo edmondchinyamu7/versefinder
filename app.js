@@ -90,6 +90,9 @@ window.vfOfflineBooks = {
   }catch(error){throw new Error("Could not remove the saved book from browser storage.")}
   try{localStorage.removeItem("vf_kjv_"+name.toLowerCase().replace(/[^a-z0-9]/g,"_"))}catch{}
  },
+ async has(name){
+  return Boolean(await cachedBook(name));
+ },
  async storage(){
   try{if(navigator.storage&&navigator.storage.estimate)return await navigator.storage.estimate()}catch{}
   return null;
@@ -232,6 +235,7 @@ function normalizeReference(input){
  const match=q.match(/^(.+?)\s+(\d+)\s*:?\s*(\d+)(?:\s*[-–]\s*(\d+))?$/);
  return match?`${match[1]} ${match[2]}:${match[3]}${match[4]?"-"+match[4]:""}`:null;
 }
+window.vfNormalizeReference=normalizeReference;
 let searchRequest=0;
 async function renderSearch(){
  const raw=$("#searchInput").value.trim(),q=raw.toLowerCase(),request=++searchRequest,normalized=normalizeReference(raw);
