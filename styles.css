@@ -693,3 +693,14 @@ button,.icon-button,.history-month-controls button{
 .search-recent-chip{min-height:36px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);font-size:11px}
 .search-recent-chip:hover{border-color:var(--gold);background:var(--soft)}
 @media(max-width:560px){.search-recent{padding:12px}.search-recent-chip{min-height:40px}}
+
+/* Phase 15 — privacy transparency and personal data controls */
+.privacy-settings{margin-top:18px;padding:22px;border:1px solid var(--line);border-radius:15px;background:var(--surface)}
+.privacy-settings h2{margin:6px 0 8px;font:600 21px 'Playfair Display',serif;color:var(--ink)}
+.privacy-settings>p{max-width:680px;margin:0;color:var(--muted);font-size:12px;line-height:1.7}
+.privacy-settings>small{display:block;margin-top:12px;color:var(--muted);font-size:10px;line-height:1.5}
+.privacy-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px}
+.privacy-delete{border-color:#c56a6a;color:#a94444}
+#privacyStatus,.backup-status{font-size:11px;color:var(--muted)}
+.backup-status{margin:10px 0 0}
+@media(max-width:560px){.privacy-settings{padding:17px}.privacy-actions{align-items:flex-start;flex-direction:column}}

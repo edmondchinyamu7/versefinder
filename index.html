@@ -101,7 +101,7 @@
 
       <section class="view" id="view-favorites">
         <div class="page-intro"><div class="eyebrow">KEPT CLOSE</div><h1>Saved verses.</h1><p>Your personal collection of words worth returning to.</p></div>
-        <section class="study-tools" aria-labelledby="studyToolsHeading"><div class="study-tools-heading"><div><div class="eyebrow">YOUR PERSONAL STUDY SPACE</div><h2 id="studyToolsHeading">Collections & backup</h2></div></div><form id="collectionForm" class="collection-create"><label for="collectionName">New collection</label><input id="collectionName" maxlength="40" placeholder="e.g. Verses about gratitude" required><button class="primary-button" type="submit">Create collection</button></form><div id="collectionManager" class="collection-manager"></div><div class="backup-controls"><div><strong>Keep your study data safe</strong><p>Export or restore saved verses, collections, notes, journal entries and reading progress on this device.</p></div><div class="backup-actions"><button id="exportStudyData" class="action-button" type="button">Export backup</button><label class="action-button backup-import-label" for="importStudyData">Restore backup</label><input id="importStudyData" type="file" accept="application/json,.json" hidden></div></div></section><div class="verse-list" id="favoriteResults"></div>
+        <section class="study-tools" aria-labelledby="studyToolsHeading"><div class="study-tools-heading"><div><div class="eyebrow">YOUR PERSONAL STUDY SPACE</div><h2 id="studyToolsHeading">Collections & backup</h2></div></div><form id="collectionForm" class="collection-create"><label for="collectionName">New collection</label><input id="collectionName" maxlength="40" placeholder="e.g. Verses about gratitude" required><button class="primary-button" type="submit">Create collection</button></form><div id="collectionManager" class="collection-manager"></div><div class="backup-controls"><div><strong>Keep your study data safe</strong><p>Export or restore saved verses, collections, notes, journal entries and reading progress on this device.</p></div><div class="backup-actions"><button id="exportStudyData" class="action-button" type="button">Export backup</button><label class="action-button backup-import-label" for="importStudyData">Restore backup</label><input id="importStudyData" type="file" accept="application/json,.json" hidden></div><p id="backupStatus" class="backup-status" role="status" aria-live="polite"></p></div></section><div class="verse-list" id="favoriteResults"></div>
       </section>
 
       <section class="view" id="view-journal">
@@ -166,7 +166,13 @@
           <div class="preference-group"><div><h2>High contrast</h2><p>Strengthen text and border contrast to make controls easier to distinguish.</p></div>
             <label class="preference-switch"><input id="highContrast" type="checkbox"><span>Use high contrast</span></label>
           </div>
-          <p class="settings-note">These preferences are saved only in this browser on this device. Your notes, highlights and reading history remain unchanged.</p>
+          <p class="settings-note">Your personal study information is stored in this browser on this device. It is not uploaded to a VerseFinder account or automatically synced. Export a backup before changing devices or clearing browser data.</p>
+        </section>
+        <section class="privacy-settings" aria-labelledby="privacyHeading">
+          <div class="eyebrow">PRIVACY & DATA</div><h2 id="privacyHeading">Your data stays yours.</h2>
+          <p>VerseFinder stores personal notes, saved verses, journal entries, reading progress and preferences locally in your browser. Anyone with access to this browser profile may be able to see that information.</p>
+          <div class="privacy-actions"><button id="clearPersonalData" class="action-button privacy-delete" type="button">Clear my personal data</button><span id="privacyStatus" role="status" aria-live="polite"></span></div>
+          <small>Clearing personal data does not remove the downloaded offline Bible books stored on this device.</small>
         </section>
       </section>
       <footer>VerseFinder <span>·</span> Made for moments that matter.</footer>
