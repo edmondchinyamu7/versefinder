@@ -1,6 +1,11 @@
 const CACHE_NAME = "versefinder-v3-0-reader-study";
 const APP_SHELL = ["./", "./index.html", "./styles.css", "./app.js", "./v3.js", "./reader-study.js", "./study.js", "./platform.js", "./manifest.webmanifest", "./icon.svg", "./versefinder-wordmark.svg"];
 const APP_SHELL_URL = new URL("./index.html", self.registration.scope).href;
+const cacheSafeResponse = response => {
+  if (!response || !response.ok || response.type !== "basic") return false;
+  const policy = response.headers.get("cache-control") || "";
+  return !/(?:private|no-store)/i.test(policy);
+};
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL.map(path => new URL(path, self.registration.scope).href))).then(() => self.skipWaiting()));
 });
@@ -11,12 +16,12 @@ self.addEventListener("activate", event => {
 });
 self.addEventListener("fetch", event => {
   const request = event.request;
-  if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
+  if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin || request.headers.has("authorization") || request.cache === "no-store") return;
   const url = new URL(request.url);
   const isAppShell = request.mode === "navigate" || /\.(?:html|js|css)$/.test(url.pathname);
   if (isAppShell) {
     event.respondWith(fetch(request).then(response => {
-      if (response.ok) caches.open(CACHE_NAME).then(cache => cache.put(request, response.clone()));
+      if (cacheSafeResponse(response)) caches.open(CACHE_NAME).then(cache => cache.put(request, response.clone()));
       return response;
     }).catch(() => caches.match(request).then(cached => cached || (request.mode === "navigate" ? caches.match(APP_SHELL_URL) : Response.error()))));
     return;
