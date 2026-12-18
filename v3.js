@@ -281,7 +281,11 @@
     }
     failedBooks=failed;
     retryFailedButton.hidden=!failedBooks.length;
-    downloadProgress.textContent=failed.length?"Finished with "+failed.length+" unavailable book(s): "+failed.join(", "):"Download complete. "+(await window.vfOfflineBooks.list()).length+" books are saved on this device.";
+    if(downloadCancelled){
+      downloadProgress.textContent="Download paused after "+completed+" book(s). Your saved books are safe. Choose Download full Bible again to continue with the remaining books."+(failed.length?" "+failed.length+" book(s) also need retry.":"");
+    }else{
+      downloadProgress.textContent=failed.length?"Finished with "+failed.length+" unavailable book(s): "+failed.join(", "):"Download complete. "+(await window.vfOfflineBooks.list()).length+" books are saved on this device.";
+    }
     } catch(error) {
       downloadProgress.textContent="The download could not start or finish because offline storage is unavailable. Try again when ready.";
     } finally {
@@ -302,7 +306,10 @@
     }
     failedBooks=stillFailed;retryFailedButton.hidden=!failedBooks.length;
     retryFailedButton.disabled=false;$("#downloadAllBooks").textContent="↓ Download full Bible";$("#readerDownloadBook").disabled=false;
-    downloadRunning=false;downloadProgress.textContent=failedBooks.length?"Still unavailable: "+failedBooks.join(", "):"All previously failed books are now saved.";
+    downloadRunning=false;
+    downloadProgress.textContent=downloadCancelled
+      ?"Retry paused. "+failedBooks.length+" book(s) remain in the retry list."
+      :failedBooks.length?"Still unavailable: "+failedBooks.join(", "):"All previously failed books are now saved.";
   });
   $("#refreshDownloads").addEventListener("click",refreshDownloads);
   downloadedBooks.addEventListener("click",async event=>{

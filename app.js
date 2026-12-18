@@ -43,8 +43,29 @@ async function cachedBook(name){
  try{const raw=localStorage.getItem("vf_kjv_"+name.toLowerCase().replace(/[^a-z0-9]/g,"_"));return raw?JSON.parse(raw):null}catch{return null}
 }
 async function saveBook(name,data){
- try{const db=await bibleDb();if(db){await new Promise(resolve=>{const tx=db.transaction("books","readwrite");tx.objectStore("books").put(data,name);tx.oncomplete=tx.onerror=()=>resolve()});return}}catch{}
- try{localStorage.setItem("vf_kjv_"+name.toLowerCase().replace(/[^a-z0-9]/g,"_"),JSON.stringify(data))}catch{}
+ const key="vf_kjv_"+name.toLowerCase().replace(/[^a-z0-9]/g,"_");
+ let database=null;
+ try{database=await bibleDb()}catch{}
+ if(database){
+  try{
+   await new Promise((resolve,reject)=>{
+    const tx=database.transaction("books","readwrite");
+    tx.objectStore("books").put(data,name);
+    tx.oncomplete=resolve;
+    tx.onerror=()=>reject(tx.error||new Error("IndexedDB write failed"));
+    tx.onabort=()=>reject(tx.error||new Error("IndexedDB write was aborted"));
+   });
+   return;
+  }catch(error){
+   console.warn("VerseFinder: IndexedDB save failed; trying browser storage fallback.",error);
+  }
+ }
+ try{
+  localStorage.setItem(key,JSON.stringify(data));
+  return;
+ }catch(error){
+  throw new Error("This book could not be saved. Browser storage may be full or unavailable. Remove unused offline books or free device storage, then try again.");
+ }
 }
 const BIBLE_BOOK_FILE_IDS=["Gen","Exod","Lev","Num","Deut","Josh","Judg","Ruth","1Sam","2Sam","1Kgs","2Kgs","1Chr","2Chr","Ezra","Neh","Esth","Job","Ps","Prov","Eccl","Song","Isa","Jer","Lam","Ezek","Dan","Hos","Joel","Amos","Obad","Jonah","Mic","Nah","Hab","Zeph","Hag","Zech","Mal","Matt","Mark","Luke","John","Acts","Rom","1Cor","2Cor","Gal","Eph","Phil","Col","1Thess","2Thess","1Tim","2Tim","Titus","Phlm","Heb","Jas","1Pet","2Pet","1John","2John","3John","Jude","Rev"];
 async function fetchKjvBook(name){
