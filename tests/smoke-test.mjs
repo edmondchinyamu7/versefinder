@@ -42,6 +42,11 @@ assert.ok(app.includes("function renderHomeDashboard()"), "home dashboard summar
 assert.ok(app.includes("homeSavedPreview"), "home dashboard must preview saved verses");
 assert.ok(html.includes('class="skip-link"'), "keyboard users must have a skip link");
 assert.ok(html.includes('id="installApp" type="button">＋ Install app'), "install option must remain visible before the browser prompt is available");
+assert.ok(html.includes('role="dialog" aria-modal="true"'), "mobile More menu must be announced as a modal dialog");
+assert.ok(app.includes("morePanel.querySelector('button[data-view]')") || app.includes('morePanel.querySelector("button[data-view]")'), "opening the mobile menu must move focus into it");
+assert.ok(app.includes('if(e.key==="Tab")return') || app.includes('if(e.key!=="Tab")return'), "mobile menu must keep keyboard focus inside the open panel");
+assert.ok(app.includes('mobile-menu-open'), "mobile menu must prevent background page scrolling while open");
+
 assert.ok(styles.includes("@media(prefers-reduced-motion:reduce)"), "reduced-motion preferences must be respected");
 assert.ok(platform.includes("beforeinstallprompt"), "PWA install prompt must be supported");
 assert.ok(platform.includes('serviceWorker.register("./sw.js"'), "the app must register its service worker");

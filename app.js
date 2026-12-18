@@ -210,11 +210,34 @@ function closeMobileMore(){const panel=$("#mobileMorePanel"),backdrop=$("#mobile
 function navigate(view){const target=$("#view-"+view);if(!target){console.warn("VerseFinder: section not found",view);return false}$$(".view").forEach(x=>x.classList.toggle("active",x===target));$$(".nav-item[data-view]").forEach(x=>x.classList.toggle("active",x.dataset.view===view));closeMobileMore();if(view==="favorites")renderFavorites();if(view==="journal")renderJournal();if(view==="plan")renderPlan();if(view==="reader"&&typeof window.vfLoadReaderChapter==="function")window.vfLoadReaderChapter();window.scrollTo({top:0,behavior:"smooth"});return true}
 window.navigate=navigate;
 const moreTrigger=$("#mobileMore"),morePanel=$("#mobileMorePanel"),moreBackdrop=$("#mobileMoreBackdrop");
-function toggleMobileMore(force){if(!morePanel||!moreBackdrop||!moreTrigger)return;const open=typeof force==="boolean"?force:!morePanel.classList.contains("open");morePanel.classList.toggle("open",open);morePanel.setAttribute("aria-hidden",String(!open));moreBackdrop.hidden=!open;moreTrigger.setAttribute("aria-expanded",String(open))}
+function toggleMobileMore(force){
+ if(!morePanel||!moreBackdrop||!moreTrigger)return;
+ const open=typeof force==="boolean"?force:!morePanel.classList.contains("open");
+ morePanel.classList.toggle("open",open);
+ morePanel.setAttribute("aria-hidden",String(!open));
+ moreBackdrop.hidden=!open;
+ moreTrigger.setAttribute("aria-expanded",String(open));
+ document.body.classList.toggle("mobile-menu-open",open);
+ if(open){
+  const first=morePanel.querySelector("button[data-view]");
+  if(first)first.focus();
+ }else if(morePanel.contains(document.activeElement)){
+  moreTrigger.focus();
+ }
+}
 if(moreTrigger)moreTrigger.addEventListener("click",()=>toggleMobileMore());
 const closeMore=$("#closeMobileMore");if(closeMore)closeMore.addEventListener("click",()=>toggleMobileMore(false));
 if(moreBackdrop)moreBackdrop.addEventListener("click",()=>toggleMobileMore(false));
-document.addEventListener("keydown",e=>{if(e.key==="Escape")toggleMobileMore(false)});
+document.addEventListener("keydown",e=>{
+ if(!morePanel||!morePanel.classList.contains("open"))return;
+ if(e.key==="Escape"){e.preventDefault();toggleMobileMore(false);return}
+ if(e.key!=="Tab")return;
+ const focusable=[...morePanel.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),[tabindex]:not([tabindex="-1"])')];
+ if(!focusable.length){e.preventDefault();morePanel.focus();return}
+ const first=focusable[0],last=focusable[focusable.length-1];
+ if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+ else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+});
 document.addEventListener("click",event=>{const viewButton=event.target.closest("[data-view]");if(viewButton){event.preventDefault();navigate(viewButton.dataset.view);return}const goButton=event.target.closest("[data-go]");if(goButton){event.preventDefault();navigate(goButton.dataset.go)}});
 document.addEventListener("click",async e=>{
  let openRef=e.target.closest("[data-open-ref]");if(openRef){const reference=openRef.dataset.openRef;navigate("reader");if(typeof window.vfOpenReference==="function"){const opened=await window.vfOpenReference(reference);if(!opened)toast("Could not open "+reference+" in the reader")}else{toast("The Bible reader is still loading")}}

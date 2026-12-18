@@ -351,3 +351,7 @@ body.dark .welcome{background:radial-gradient(circle at 82% 28%,rgba(197,160,75,
 .download-remove{flex:none;padding:7px 9px;font-size:10px}
 .downloads-footnote{font-size:10px;line-height:1.6;color:var(--muted);margin:12px 0 0}
 @media(max-width:650px){.downloads-panel{padding:15px}.downloads-controls>*{flex:1}.downloaded-books{grid-template-columns:1fr}.download-book-row{padding:9px 10px}}
+
+
+/* Keep the page still while the mobile navigation sheet is open. */
+body.mobile-menu-open{overflow:hidden}
