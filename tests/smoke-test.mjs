@@ -102,7 +102,7 @@ assert.ok(readme.includes("permission is required"), "copyright boundary must be
 assert.ok(styles.includes("min-height:44px"), "primary touch controls must meet a comfortable mobile target size");
 assert.ok(styles.includes("env(safe-area-inset-bottom)"), "mobile navigation must account for device safe areas");
 assert.ok(styles.includes(":focus-visible"), "keyboard focus indicators must remain visible");
-\nconsole.log("VerseFinder 3.0 smoke tests passed.");
+console.log("VerseFinder 3.0 smoke tests passed.");
 
 assert.ok(app.includes('data-fav="${escapeHtml(v.ref)}"'), "verse references must be escaped in HTML attributes");
 assert.ok(app.includes("function escapeHtml(s){return String(s).replace"), "HTML escaping must safely handle non-string backup values");
