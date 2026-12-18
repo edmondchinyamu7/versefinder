@@ -363,3 +363,12 @@ body.mobile-menu-open{overflow:hidden}
 .passage-note-count{font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}
 #passageNote{width:100%;max-width:100%;resize:vertical;line-height:1.65}
 @media(max-width:520px){.passage-note-footer{align-items:flex-start}.passage-note-footer .primary-button{width:100%}}
+
+
+/* Continue reading — a compact resume point in the Bible reader. */
+.reader-resume{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:14px 0;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.reader-resume>div{display:grid;gap:5px;min-width:0}
+.reader-resume strong{font:600 19px 'Playfair Display',serif;color:var(--ink)}
+.reader-resume small{font-size:10px;color:var(--muted)}
+.reader-resume .eyebrow{font-size:9px}
+@media(max-width:520px){.reader-resume{align-items:stretch;flex-direction:column}.reader-resume .action-button{width:100%}}

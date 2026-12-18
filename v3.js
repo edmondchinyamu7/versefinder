@@ -3,7 +3,18 @@
   const $ = selector => document.querySelector(selector);
   const books = typeof BIBLE_BOOKS !== "undefined" ? BIBLE_BOOKS : [];
   const notes = (() => { try { return JSON.parse(localStorage.getItem("vf_notes") || "{}"); } catch { return {}; } })();
-  let currentBook = "Genesis", currentChapter = 1, currentVerse = 1, currentVerses = [], currentMaxChapter = 50, chapterLoadRequest = 0;
+  const readProgress = () => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("vf_last_read") || "null");
+      if (!saved || typeof saved !== "object" || Array.isArray(saved)) return null;
+      const book = books.find(item => item.toLowerCase() === String(saved.book || "").toLowerCase());
+      const chapter = Number(saved.chapter), verse = Number(saved.verse);
+      if (!book || !Number.isInteger(chapter) || chapter < 1 || chapter > 150 || !Number.isInteger(verse) || verse < 1 || verse > 200) return null;
+      return { book, chapter, verse };
+    } catch { return null; }
+  };
+  const previousProgress = readProgress();
+  let currentBook = previousProgress?.book || "Genesis", currentChapter = previousProgress?.chapter || 1, currentVerse = previousProgress?.verse || 1, currentVerses = [], currentMaxChapter = 50, chapterLoadRequest = 0;
   const section = document.createElement("section");
   section.className = "view";
   section.id = "view-reader";
@@ -18,6 +29,10 @@
       <button class="primary-button reader-jump-button" id="readerGoToVerse" type="button">Go to verse</button>
       <button class="action-button" id="readerDownloadBook" type="button">↓ Download book</button>
     </div>
+    <section class="reader-resume" id="readerResume" aria-label="Continue reading" hidden>
+      <div><span class="eyebrow">PICK UP WHERE YOU LEFT OFF</span><strong id="readerResumeReference"></strong><small id="readerResumeDate">Your last reading is saved on this device.</small></div>
+      <button class="action-button" id="readerResumeButton" type="button">Continue reading →</button>
+    </section>
     <div class="reader-status" id="readerStatus" role="status">Choose a book and chapter to begin.</div>
     <section class="downloads-panel" aria-labelledby="downloadsHeading">
       <div class="downloads-heading"><div><div class="eyebrow">READ WITHOUT DATA</div><h2 id="downloadsHeading">Offline downloads</h2><p id="downloadSummary">Checking saved Bible books…</p></div><span class="downloads-mark" aria-hidden="true">↓</span></div>
@@ -39,8 +54,28 @@
   if (!bookSelect || !chapterSelect || !books.length) return;
   bookSelect.innerHTML = books.map(book => `<option value="${escapeText(book)}">${escapeText(book)}</option>`).join("");
   bookSelect.value = currentBook;
-  bookSelect.addEventListener("change", () => { currentBook = bookSelect.value; currentChapter = 1; updateChapters(); loadChapter(); });
-  chapterSelect.addEventListener("change", () => { currentChapter = Number(chapterSelect.value); loadChapter(); });
+  updateChapters();
+  if (previousProgress) {
+    $("#readerResume").hidden = false;
+    $("#readerResumeReference").textContent = previousProgress.book + " " + previousProgress.chapter + ":" + previousProgress.verse;
+  }
+  $("#readerResumeButton").addEventListener("click", () => {
+    const saved = readProgress();
+    if (saved) window.vfOpenReference(saved.book + " " + saved.chapter + ":" + saved.verse);
+  });
+  function saveReadingProgress(verse = currentVerse) {
+    const progress = { book: currentBook, chapter: currentChapter, verse, updatedAt: new Date().toISOString() };
+    try {
+      localStorage.setItem("vf_last_read", JSON.stringify(progress));
+      $("#readerResume").hidden = false;
+      $("#readerResumeReference").textContent = currentBook + " " + currentChapter + ":" + verse;
+      $("#readerResumeDate").textContent = "Last reading saved on this device.";
+    } catch {
+      $("#readerStatus").textContent = "Reading opened, but browser storage could not save your progress.";
+    }
+  }
+  bookSelect.addEventListener("change", () => { currentBook = bookSelect.value; currentChapter = 1; currentVerse = 1; updateChapters(); loadChapter(); });
+  chapterSelect.addEventListener("change", () => { currentChapter = Number(chapterSelect.value); currentVerse = 1; loadChapter(); });
   $("#readerPrevious").addEventListener("click", () => moveChapter(-1));
   $("#readerNext").addEventListener("click", () => moveChapter(1));
   $("#readerGoToVerse").addEventListener("click", goToVerse);
@@ -157,6 +192,7 @@
       currentVerses = selected;
       currentMaxChapter = Math.max(...rows.map(row => { const match = row.ref.match(/\s(\d+):/); return match ? Number(match[1]) : 1; }));
       currentVerse = 1;
+      saveReadingProgress(1);
       $("#readerVerseNumber").max = String(selected.length);
       $("#readerVerseNumber").value = "1";
       if (chapterSelect.options.length !== currentMaxChapter) {
@@ -189,7 +225,9 @@
     if (!target) return false;
     target.scrollIntoView({ behavior: "smooth", block: "center" });
     target.focus({ preventScroll: true });
-    $("#readerStatus").textContent = `${currentBook} ${currentChapter}:${number} · KJV`;
+    currentVerse = number;
+    saveReadingProgress(number);
+    $("#readerStatus").textContent = `${currentBook} ${currentChapter}:${number} · KJV · Progress saved`;
     return true;
   }
   window.vfOpenReference = async reference => {
