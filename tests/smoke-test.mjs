@@ -20,6 +20,11 @@ const [html, manifestText, serviceWorker, reader, readme, app, styles, study, pl
 const manifest = JSON.parse(manifestText);
 assert.ok(html.includes('rel="manifest"'), "manifest must be linked");
 assert.ok(html.includes('src="v3.js"'), "reader script must be loaded");
+assert.ok(html.includes('src="reader-study.js"'), "guided passage study tools must be loaded");
+assert.ok(serviceWorker.includes('"./reader-study.js"'), "guided passage study tools must be cached for offline use");
+assert.ok(serviceWorker.includes('versefinder-v3-0-reader-study'), "reader update must use a fresh service-worker cache version");
+assert.ok(study.includes('"vf_reader_saved_verses"'), "reader-saved verses must be included in portable backups");
+
 assert.ok(!html.includes("\\n"), "HTML must not contain escaped line-break text");
 assert.equal(manifest.name, "VerseFinder — Discover the Word");
 assert.equal(manifest.display, "standalone");
