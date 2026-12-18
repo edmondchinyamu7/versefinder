@@ -704,3 +704,7 @@ button,.icon-button,.history-month-controls button{
 #privacyStatus,.backup-status{font-size:11px;color:var(--muted)}
 .backup-status{margin:10px 0 0}
 @media(max-width:560px){.privacy-settings{padding:17px}.privacy-actions{align-items:flex-start;flex-direction:column}}
+
+
+/* Phase 16 — defer rendering of long reading-plan lists until they approach the viewport. */
+.plan-day{content-visibility:auto;contain-intrinsic-size:auto 92px}

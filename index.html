@@ -7,6 +7,10 @@
   <meta name="description" content="Discover Scripture for every season. Read the Bible, explore verses, save meaningful passages and grow in faith with VerseFinder.">
   <meta name="color-scheme" content="light dark">
   <title>VerseFinder — Discover the Word. Deepen your faith.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
+  <link rel="preconnect" href="https://bible-api.com" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
@@ -15,7 +19,7 @@
   <a class="skip-link" href="#mainContent">Skip to main content</a>
   <div class="app-shell">
     <aside class="sidebar">
-      <a class="brand" href="#" aria-label="VerseFinder home"><img src="versefinder-golden-horizon-dark.svg" alt="VerseFinder — Word for every season"></a>
+      <a class="brand" href="./" aria-label="VerseFinder home"><img src="versefinder-golden-horizon-dark.svg" alt="VerseFinder — Word for every season" decoding="async"></a>
       <div class="nav-label">DISCOVER</div>
       <button class="nav-item active" data-view="home" type="button"><span class="nav-icon" aria-hidden="true">⌂</span><span>Home</span></button>
       <button class="nav-item" data-view="reader" type="button"><span class="nav-icon" aria-hidden="true">▤</span><span>Read Bible</span></button>
@@ -31,13 +35,13 @@
       <button class="nav-item mobile-secondary" data-view="notebook" type="button"><span class="nav-icon" aria-hidden="true">✧</span><span>Study notebook</span></button>
       <div class="sidebar-bottom">
         <div class="verse-mini">“Thy word is a lamp unto my feet, and a light unto my path.”<small>PSALM 119:105 · KJV</small></div>
-        <button id="themeToggle" class="theme-toggle">☼ <span>Switch appearance</span></button>
+        <button id="themeToggle" class="theme-toggle" type="button" aria-pressed="false">☼ <span>Switch appearance</span></button>
       </div>
     </aside>
 
     <main class="main" id="mainContent" tabindex="-1">
       <header class="topbar">
-        <div class="mobile-brand"><img src="versefinder-golden-horizon.svg" alt="VerseFinder"></div>
+        <div class="mobile-brand"><img src="versefinder-golden-horizon.svg" alt="VerseFinder" decoding="async"></div>
         <div class="top-date" id="todayLabel"></div>
         <div class="topbar-actions"><button class="install-button" id="installApp" type="button">＋ Install app</button><button class="icon-button" id="headerTheme" type="button" aria-label="Toggle colour theme" aria-pressed="false">☼</button></div>
       </header>
@@ -87,11 +91,11 @@
 
       <section class="view" id="view-search">
         <div class="page-intro"><div class="eyebrow">SCRIPTURE DISCOVERY</div><h1>Find a verse.</h1><p>Search words, references, or choose a topic to explore.</p></div>
-        <div class="search-box" role="search"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" aria-label="Search Bible verses or references" placeholder="Try “fear”, “John 3:16”, or “peace”…" autocomplete="off"><button id="clearSearch">×</button></div>
+        <div class="search-box" role="search"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" aria-label="Search Bible verses or references" placeholder="Try “fear”, “John 3:16”, or “peace”…" autocomplete="off"><button id="clearSearch" type="button" aria-label="Clear search">×</button></div>
         <div class="filter-row" id="searchFilters"></div>
          <div class="search-recent" id="searchRecent" hidden aria-live="polite"></div>
-        <div class="results-meta" id="resultsMeta">Explore all verses</div>
-        <div class="verse-list" id="searchResults"></div>
+        <div class="results-meta" id="resultsMeta" role="status" aria-live="polite">Explore all verses</div>
+        <div class="verse-list" id="searchResults" aria-live="polite" aria-busy="false"></div>
       </section>
 
       <section class="view" id="view-topics">
