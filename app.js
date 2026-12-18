@@ -290,7 +290,25 @@ function renderFavorites(){let arr=verses.filter(v=>favorites.includes(v.ref));$
 let editingJournalIndex=null;
 function renderJournal(){let box=$("#journalEntries");box.innerHTML=journal.length?journal.map((e,i)=>`<article class="journal-entry"><div class="journal-entry-actions"><button class="edit-entry" data-edit-journal="${i}" type="button">Edit</button><button class="delete-entry" data-delete="${i}" type="button">Delete ×</button></div><strong>${escapeHtml(e.title||'Untitled entry')}</strong><small>${escapeHtml(e.date||"")}</small><p>${escapeHtml(e.text)}</p></article>`).join(""):'<p class="results-meta">Your journal is waiting for your first entry.</p>';renderHomeDashboard()}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function renderPlan(){renderReadingGoal("#planReadingGoal");let count=completed.length;$("#planProgress").textContent=`${count} of ${plan.length} completed`;$("#progressFill").style.width=(count/plan.length*100)+"%";$("#planDays").innerHTML=plan.map((p,i)=>`<div class="plan-day ${completed.includes(i)?'done':''}"><button class="day-check" data-day="${i}">${completed.includes(i)?'✓':''}</button><div><strong>Day ${i+1} · ${p[0]}</strong><small>Read ${p[1]} · KJV</small></div><span class="day-ref">${completed.includes(i)?'COMPLETED':'READING'}</span></div>`).join("");renderHomeDashboard()}
+function renderPlan(){
+ renderReadingGoal("#planReadingGoal");
+ const count=completed.length,percent=Math.round(count/plan.length*100);
+ $("#planProgress").textContent=`${count} of ${plan.length} completed`;
+ $("#progressFill").style.width=percent+"%";
+ const nextIndex=plan.findIndex((item,index)=>!completed.includes(index));
+ const next=nextIndex>=0?plan[nextIndex]:null;
+ const nextPanel=$("#planNextReading");
+ if(nextPanel){
+  nextPanel.innerHTML=next
+   ?'<div><span class="eyebrow">YOUR NEXT READING</span><h2>Day '+(nextIndex+1)+' · '+escapeHtml(next[0])+'</h2><p>'+escapeHtml(next[1])+' · KJV</p><small>Take a few minutes to read, understand and apply the passage.</small></div><button type="button" class="primary-button" data-open-ref="'+escapeHtml(next[1])+'">Read this passage →</button>'
+   :'<div><span class="eyebrow">JOURNEY COMPLETE</span><h2>You completed all 30 readings.</h2><p>Take a moment to review your notes and the passages that meant the most to you.</p></div><button type="button" class="action-button" data-go="journal">Write a reflection →</button>';
+ }
+ $("#planDays").innerHTML=plan.map((p,i)=>{
+  const done=completed.includes(i);
+  return '<article class="plan-day '+(done?'done':'')+'"><button type="button" class="day-check" data-day="'+i+'" aria-label="'+(done?'Mark Day '+(i+1)+' incomplete':'Mark Day '+(i+1)+' complete')+'" aria-pressed="'+done+'">'+(done?'✓':'')+'</button><div class="plan-day-content"><strong>Day '+(i+1)+' · '+escapeHtml(p[0])+'</strong><small>Read '+escapeHtml(p[1])+' · KJV</small><details class="plan-learning-guide"><summary>Open study guide</summary><div class="plan-learning-steps"><p><strong>1. Notice</strong> What word, promise or idea stands out to you?</p><p><strong>2. Understand</strong> What does the passage teach in its context?</p><p><strong>3. Apply</strong> How can you live out “'+escapeHtml(p[0].toLowerCase())+'” today?</p><button type="button" class="action-button" data-open-ref="'+escapeHtml(p[1])+'">Read passage in Bible →</button></div></details></div><span class="day-ref">'+(done?'COMPLETED':'TO READ')+'</span></article>';
+ }).join("");
+ renderHomeDashboard();
+}
 function closeMobileMore(){const panel=$("#mobileMorePanel"),backdrop=$("#mobileMoreBackdrop"),trigger=$("#mobileMore");if(panel)panel.classList.remove("open");if(panel)panel.setAttribute("aria-hidden","true");if(backdrop)backdrop.hidden=true;if(trigger){trigger.setAttribute("aria-expanded","false");if(document.activeElement&&panel?.contains(document.activeElement))trigger.focus()}}
 function navigate(view){const target=$("#view-"+view);if(!target){console.warn("VerseFinder: section not found",view);return false}$$(".view").forEach(x=>x.classList.toggle("active",x===target));$$(".nav-item[data-view]").forEach(x=>x.classList.toggle("active",x.dataset.view===view));closeMobileMore();if(view==="favorites")renderFavorites();if(view==="journal")renderJournal();if(view==="plan")renderPlan();if(view==="history")renderReadingHistory();if(view==="notebook"&&typeof window.vfRenderNotebook==="function")window.vfRenderNotebook();if(view==="reader"&&typeof window.vfLoadReaderChapter==="function")window.vfLoadReaderChapter();window.scrollTo({top:0,behavior:"smooth"});return true}
 window.navigate=navigate;

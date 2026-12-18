@@ -661,3 +661,24 @@ button,.icon-button,.history-month-controls button{
 @media(hover:hover) and (pointer:fine){
   button:not(:disabled),a{transition:color .16s ease,background-color .16s ease,border-color .16s ease}
 }
+
+/* Guided reading plan — next step, study method and accessible completion controls */
+.plan-next-reading{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:0 0 16px;padding:20px 22px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(120deg,var(--surface),var(--soft))}
+.plan-next-reading h2{font:600 21px 'Playfair Display',serif;color:var(--ink);margin:6px 0}
+.plan-next-reading p{font-size:12px;color:var(--purple);font-weight:700;margin:0 0 5px}
+.plan-next-reading small{font-size:10px;color:var(--muted)}
+.plan-next-reading .primary-button{flex:none}
+.plan-learning-intro{display:grid;gap:4px;margin:22px 0 12px;padding:0 2px}
+.plan-learning-intro strong{font:600 16px 'Playfair Display',serif;color:var(--ink)}
+.plan-learning-intro span{font-size:11px;color:var(--muted)}
+.plan-day{align-items:flex-start}
+.plan-day-content{flex:1;min-width:0}
+.plan-day-content>strong{display:block}
+.plan-day .day-check{flex:none;margin-top:1px}
+.plan-learning-guide{margin-top:10px;color:var(--ink)}
+.plan-learning-guide summary{width:max-content;max-width:100%;cursor:pointer;color:var(--purple);font-size:10px;font-weight:700;padding:5px 0}
+.plan-learning-steps{padding:9px 12px;margin-top:5px;border-left:2px solid var(--gold);background:var(--bg);border-radius:0 9px 9px 0}
+.plan-learning-steps p{font-size:11px;line-height:1.55;color:var(--muted);margin:6px 0}
+.plan-learning-steps p strong{color:var(--ink);font-family:inherit;font-size:11px}
+.plan-learning-steps .action-button{margin-top:5px}
+@media(max-width:560px){.plan-next-reading{align-items:stretch;flex-direction:column;padding:17px}.plan-next-reading .primary-button{width:100%}.plan-day{gap:10px}.plan-day .day-ref{font-size:9px}}
