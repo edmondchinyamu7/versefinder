@@ -144,7 +144,7 @@ if(!readingActivity||typeof readingActivity!=="object"||Array.isArray(readingAct
 function localDayKey(date=new Date()){const y=date.getFullYear(),m=String(date.getMonth()+1).padStart(2,"0"),d=String(date.getDate()).padStart(2,"0");return y+"-"+m+"-"+d}
 function todayReadingCount(){const items=readingActivity[localDayKey()];return Array.isArray(items)?new Set(items.filter(n=>Number.isInteger(n)&&n>=0&&n<plan.length)).size:0}
 function readingStreaks(){
- const counts=Object.entries(readingActivity).filter(([day,items])=>/^\\d{4}-\\d{2}-\\d{2}$/.test(day)&&Array.isArray(items)&&new Set(items).size>=readingGoal).map(([day])=>day).sort();
+ const counts=Object.entries(readingActivity).filter(([day,items])=>/^\d{4}-\d{2}-\d{2}$/.test(day)&&Array.isArray(items)&&new Set(items).size>=readingGoal).map(([day])=>day).sort();
  const met=new Set(counts);let current=0, longest=0, run=0;
  const cursor=new Date();cursor.setHours(12,0,0,0);
  if(!met.has(localDayKey(cursor)))cursor.setDate(cursor.getDate()-1);

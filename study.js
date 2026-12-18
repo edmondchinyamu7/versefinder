@@ -31,7 +31,7 @@
     if(data.vf_notes)for(const note of Object.values(data.vf_notes))if(!note||typeof note!=="object"||Array.isArray(note)||(note.note!==undefined&&typeof note.note!=="string")||(note.highlighted!==undefined&&typeof note.highlighted!=="boolean"))throw new Error("One of the study notes is invalid.");
     if(data.vf_reader_saved_verses)for(const verse of data.vf_reader_saved_verses)if(!verse||typeof verse!=="object"||typeof verse.ref!=="string"||typeof verse.text!=="string")throw new Error("One of the saved reader verses is invalid.");
     if(data.vf_reading_goal!==undefined&&(!Number.isInteger(data.vf_reading_goal)||data.vf_reading_goal<1||data.vf_reading_goal>5))throw new Error("The daily reading goal is invalid.");
-    if(data.vf_reading_activity)for(const [day,items] of Object.entries(data.vf_reading_activity))if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(day)||!Array.isArray(items)||items.some(index=>!Number.isInteger(index)||index<0||index>29))throw new Error("The reading activity history is invalid.");
+    if(data.vf_reading_activity)for(const [day,items] of Object.entries(data.vf_reading_activity))if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||!Array.isArray(items)||items.some(index=>!Number.isInteger(index)||index<0||index>29))throw new Error("The reading activity history is invalid.");
     return true;
   }
   document.querySelector("#importStudyData")?.addEventListener("change",async event=>{
