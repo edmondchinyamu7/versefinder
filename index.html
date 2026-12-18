@@ -114,8 +114,23 @@
         <div id="planDays" class="plan-days"></div>
       </section>
       <section class="view" id="view-notebook">
-        <div class="page-intro"><div class="eyebrow">YOUR PERSONAL STUDY SPACE</div><h1>Study notebook.</h1><p>Keep your verse notes and highlighted passages together. Everything stays on this device.</p></div>
-        <div class="notebook-toolbar"><label for="notebookSearch">Search your notes</label><input id="notebookSearch" type="search" placeholder="Search a verse, reference or note…"><div class="notebook-filters" role="group" aria-label="Filter study notes"><button type="button" class="active" data-notebook-filter="all">All</button><button type="button" data-notebook-filter="notes">Notes</button><button type="button" data-notebook-filter="highlights">Highlights</button></div></div>
+        <div class="page-intro"><div class="eyebrow">YOUR PERSONAL STUDY SPACE</div><h1>Study notebook.</h1><p>Keep your verse notes, highlights, tags and bookmarks together. Everything stays on this device.</p></div>
+        <div class="notebook-toolbar">
+          <label for="notebookSearch">Search your notes, references or tags</label>
+          <input id="notebookSearch" type="search" placeholder="Search a verse, reference, tag or note…">
+          <div class="notebook-toolbar-row">
+            <div class="notebook-filters" role="group" aria-label="Filter study notes">
+              <button type="button" class="active" data-notebook-filter="all">All</button>
+              <button type="button" data-notebook-filter="notes">Notes</button>
+              <button type="button" data-notebook-filter="highlights">Highlights</button>
+              <button type="button" data-notebook-filter="saved">Bookmarked</button>
+            </div>
+            <div class="notebook-selects">
+              <label>Tag <select id="notebookTagFilter" aria-label="Filter by study tag"><option value="">All tags</option><option value="Promise">Promise</option><option value="Prayer">Prayer</option><option value="Command">Command</option><option value="Wisdom">Wisdom</option><option value="Gratitude">Gratitude</option><option value="Question">Question</option></select></label>
+              <label>Sort <select id="notebookSort" aria-label="Sort study items"><option value="recent">Recently updated</option><option value="biblical">Biblical order</option></select></label>
+            </div>
+          </div>
+        </div>
         <div class="notebook-count" id="notebookCount" aria-live="polite"></div><div class="notebook-entries" id="notebookEntries"></div>
         <p class="history-privacy-note">Your notes and highlights are private to this browser. Include them in your study backup from Saved verses.</p>
       </section>

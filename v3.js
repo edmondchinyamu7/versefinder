@@ -18,7 +18,12 @@
     "1 Peter": 5, "2 Peter": 3, "1 John": 5, "2 John": 1, "3 John": 1,
     "Jude": 1, "Revelation": 22
   };
-  const notes = (() => { try { return JSON.parse(localStorage.getItem("vf_notes") || "{}"); } catch { return {}; } })();
+  const readNotesStore = () => {
+    try {
+      const value = JSON.parse(localStorage.getItem("vf_notes") || "{}");
+      return value && typeof value === "object" && !Array.isArray(value) ? value : {};
+    } catch { return {}; }
+  };
   const readProgress = () => {
     try {
       const saved = JSON.parse(localStorage.getItem("vf_last_read") || "null");
@@ -365,12 +370,16 @@
       }
       $("#readerHeading").textContent = currentBook + " " + currentChapter;
       if (meta) meta.textContent = selected.length + " verses · Ch. " + currentChapter + " of " + currentMaxChapter;
+      const notes = readNotesStore();
       output.innerHTML = selected.map(row => {
         const number = Number((row.ref.match(/:(\d+)/) || [])[1]);
         const key = row.ref;
-        const marked = Boolean(notes[key] && notes[key].highlighted);
+        const entry = notes[key];
+        const marked = Boolean(entry && entry.highlighted);
+        const colorClass = marked ? ("highlight-" + (entry.color || "gold")) : "";
+        const hasNote = Boolean(entry && String(entry.note || "").trim());
         const active = number === currentVerse && currentVerse > 1;
-        return `<p class="reader-verse ${marked ? "is-highlighted" : ""} ${active ? "is-active-verse" : ""}" id="reader-verse-${number}" tabindex="-1"><sup>${number}</sup> ${escapeText(row.text)} <button type="button" class="verse-note-button" data-note="${escapeText(key)}" aria-label="Add a note to ${escapeText(key)}">✎</button></p>`;
+        return `<p class="reader-verse ${marked ? "is-highlighted " + colorClass : ""} ${hasNote ? "has-study-note" : ""} ${active ? "is-active-verse" : ""}" id="reader-verse-${number}" tabindex="-1"><sup>${number}</sup> ${escapeText(row.text)} <button type="button" class="verse-note-button" data-note="${escapeText(key)}" aria-label="Add a note to ${escapeText(key)}">✎</button></p>`;
       }).join("");
       status.textContent = wasCachedBeforeLoad
         ? selected.length + " verses · KJV · Reading from offline device storage"
@@ -464,15 +473,34 @@
     if (event.key === "ArrowLeft") { event.preventDefault(); moveChapter(-1); }
     if (event.key === "ArrowRight") { event.preventDefault(); moveChapter(1); }
   });
+  window.vfGetReaderVerses = () => currentVerses.slice();
+  window.vfRefreshReaderHighlights = () => {
+    const notes = readNotesStore();
+    currentVerses.forEach(row => {
+      const number = Number((row.ref.match(/:(\d+)/) || [])[1]);
+      const el = $("#reader-verse-" + number);
+      if (!el) return;
+      const entry = notes[row.ref];
+      const marked = Boolean(entry && entry.highlighted);
+      el.classList.remove("is-highlighted", "highlight-gold", "highlight-sage", "highlight-lavender", "has-study-note");
+      if (marked) {
+        el.classList.add("is-highlighted", "highlight-" + (entry.color || "gold"));
+      }
+      if (entry && String(entry.note || "").trim()) {
+        el.classList.add("has-study-note");
+      }
+    });
+  };
   document.addEventListener("click", event => {
     const button = event.target.closest("[data-note]");
     if (!button) return;
     const reference = button.dataset.note;
+    const notes = readNotesStore();
     const existing = notes[reference] || {};
     const note = prompt("Personal study note for " + reference + ":", existing.note || "");
     if (note === null) return;
     const highlighted = confirm("Highlight this verse? Choose Cancel to leave it unhighlighted.");
-    notes[reference] = { ...existing, note: note.trim(), highlighted };
+    notes[reference] = { ...existing, note: note.trim(), highlighted, updatedAt: new Date().toISOString() };
     try { localStorage.setItem("vf_notes", JSON.stringify(notes)); } catch { alert("Your browser storage is full. Export a backup or remove some items."); }
     loadChapter();
   });
