@@ -191,8 +191,9 @@
       if (!selected.length) throw new Error("This chapter could not be found in the downloaded book.");
       currentVerses = selected;
       currentMaxChapter = Math.max(...rows.map(row => { const match = row.ref.match(/\s(\d+):/); return match ? Number(match[1]) : 1; }));
-      currentVerse = 1;
-      saveReadingProgress(1);
+      const resumeVerse = previousProgress && previousProgress.book === currentBook && previousProgress.chapter === currentChapter ? previousProgress.verse : 1;
+      currentVerse = Math.min(resumeVerse, selected.length);
+      saveReadingProgress(currentVerse);
       $("#readerVerseNumber").max = String(selected.length);
       $("#readerVerseNumber").value = "1";
       if (chapterSelect.options.length !== currentMaxChapter) {
