@@ -157,6 +157,33 @@ function renderReadingGoal(target){
  const count=todayReadingCount(),percent=Math.min(100,Math.round(count/readingGoal*100)),streak=readingStreaks();
  node.innerHTML='<div class="reading-goal-top"><div><div class="eyebrow">YOUR DAILY RHYTHM</div><h3>Today in the Word</h3><p>'+ (count>=readingGoal?'You reached today’s goal. Well done!':'A little progress, one reading at a time.')+'</p></div><span class="reading-streak">🔥 '+streak.current+' day'+(streak.current===1?'':'s')+'</span></div><div class="reading-goal-progress"><div class="reading-goal-meta"><strong>'+count+' of '+readingGoal+' readings</strong><span>'+percent+'%</span></div><div class="progress-track"><i style="width:'+percent+'%"></i></div></div><div class="reading-goal-bottom"><label>Daily target <select data-reading-goal aria-label="Daily reading goal">'+[1,2,3,5].map(n=>'<option value="'+n+'" '+(readingGoal===n?'selected':'')+'>'+n+' reading'+(n===1?'':'s')+'</option>').join("")+'</select></label><div class="reading-streak-stats"><span><strong>'+streak.current+'</strong> Current streak</span><span><strong>'+streak.longest+'</strong> Best streak</span></div></div><small class="reading-goal-note">Your reading activity is saved privately on this device.</small>';
 }
+let historyMonth=new Date();historyMonth.setDate(1);historyMonth.setHours(12,0,0,0);
+function readingCountForDay(day){const items=readingActivity[day];return Array.isArray(items)?new Set(items.filter(n=>Number.isInteger(n)&&n>=0&&n<plan.length)).size:0}
+function readingDayMetGoal(day){return readingCountForDay(day)>=readingGoal}
+function renderReadingHistory(){
+ const summary=$("#historySummary"),label=$("#historyMonthLabel"),calendar=$("#historyCalendar"),list=$("#historyDailyList");
+ if(!summary||!label||!calendar||!list)return;
+ const today=new Date();today.setHours(12,0,0,0);
+ const monthStart=new Date(historyMonth.getFullYear(),historyMonth.getMonth(),1,12);
+ const monthEnd=new Date(historyMonth.getFullYear(),historyMonth.getMonth()+1,0,12);
+ const monthKeys=Object.keys(readingActivity).filter(key=>/^\\d{4}-\\d{2}-\\d{2}$/.test(key)&&key.startsWith(localDayKey(monthStart).slice(0,7))&&readingCountForDay(key)>0);
+ const monthGoals=monthKeys.filter(readingDayMetGoal).length;
+ const totalDays=monthKeys.length;
+ const streak=readingStreaks();
+ summary.innerHTML='<article><strong>'+totalDays+'</strong><span>Reading days this month</span></article><article><strong>'+monthGoals+'</strong><span>Goals reached this month</span></article><article><strong>'+streak.current+'</strong><span>Current streak</span></article>';
+ label.textContent=monthStart.toLocaleDateString(undefined,{month:"long",year:"numeric"});
+ const nextButton=$("#historyNextMonth");if(nextButton)nextButton.disabled=monthStart.getFullYear()===today.getFullYear()&&monthStart.getMonth()===today.getMonth();
+ const offset=monthStart.getDay(),days=monthEnd.getDate(),cells=[];
+ for(let blank=0;blank<offset;blank++)cells.push('<span class="history-calendar-empty" aria-hidden="true"></span>');
+ for(let day=1;day<=days;day++){
+  const date=new Date(monthStart.getFullYear(),monthStart.getMonth(),day,12),key=localDayKey(date),count=readingCountForDay(key),met=count>=readingGoal,isToday=key===localDayKey(today);
+  cells.push('<div class="history-calendar-day '+(count?'has-reading ':'')+(met?'goal-met ':'')+(isToday?'is-today':'')+'" aria-label="'+date.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})+': '+count+' plan reading'+(count===1?'':'s')+(met?', daily goal reached':'')+'"><span>'+day+'</span>'+(count?'<i></i>':'')+'</div>');
+ }
+ calendar.innerHTML=cells.join("");
+ const recent=[];
+ for(let i=0;i<30;i++){const date=new Date(today);date.setDate(today.getDate()-i);const key=localDayKey(date),count=readingCountForDay(key);recent.push('<article class="history-day-row '+(count?'has-reading':'')+'"><div><strong>'+date.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})+'</strong><small>'+(key===localDayKey(today)?'Today':date.toLocaleDateString(undefined,{year:"numeric"}))+'</small></div><span class="history-day-count">'+(count?count+' reading'+(count===1?'':'s'):'No reading recorded')+'</span><b class="'+(count>=readingGoal?'goal-status-met':'goal-status')+'">'+(count>=readingGoal?'Goal reached':count?'In progress':'—')+'</b></article>')}
+ list.innerHTML=recent.join("");
+}
 function recordReadingActivity(dayIndex,completedNow){
  const today=localDayKey(),items=Array.isArray(readingActivity[today])?[...readingActivity[today]]:[];
  if(completedNow&&!items.includes(dayIndex))items.push(dayIndex);
@@ -240,7 +267,7 @@ function renderJournal(){let box=$("#journalEntries");box.innerHTML=journal.leng
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function renderPlan(){renderReadingGoal("#planReadingGoal");let count=completed.length;$("#planProgress").textContent=`${count} of ${plan.length} completed`;$("#progressFill").style.width=(count/plan.length*100)+"%";$("#planDays").innerHTML=plan.map((p,i)=>`<div class="plan-day ${completed.includes(i)?'done':''}"><button class="day-check" data-day="${i}">${completed.includes(i)?'✓':''}</button><div><strong>Day ${i+1} · ${p[0]}</strong><small>Read ${p[1]} · KJV</small></div><span class="day-ref">${completed.includes(i)?'COMPLETED':'READING'}</span></div>`).join("");renderHomeDashboard()}
 function closeMobileMore(){const panel=$("#mobileMorePanel"),backdrop=$("#mobileMoreBackdrop"),trigger=$("#mobileMore");if(panel)panel.classList.remove("open");if(panel)panel.setAttribute("aria-hidden","true");if(backdrop)backdrop.hidden=true;if(trigger){trigger.setAttribute("aria-expanded","false");if(document.activeElement&&panel?.contains(document.activeElement))trigger.focus()}}
-function navigate(view){const target=$("#view-"+view);if(!target){console.warn("VerseFinder: section not found",view);return false}$$(".view").forEach(x=>x.classList.toggle("active",x===target));$$(".nav-item[data-view]").forEach(x=>x.classList.toggle("active",x.dataset.view===view));closeMobileMore();if(view==="favorites")renderFavorites();if(view==="journal")renderJournal();if(view==="plan")renderPlan();if(view==="reader"&&typeof window.vfLoadReaderChapter==="function")window.vfLoadReaderChapter();window.scrollTo({top:0,behavior:"smooth"});return true}
+function navigate(view){const target=$("#view-"+view);if(!target){console.warn("VerseFinder: section not found",view);return false}$$(".view").forEach(x=>x.classList.toggle("active",x===target));$$(".nav-item[data-view]").forEach(x=>x.classList.toggle("active",x.dataset.view===view));closeMobileMore();if(view==="favorites")renderFavorites();if(view==="journal")renderJournal();if(view==="plan")renderPlan();if(view==="history")renderReadingHistory();if(view==="reader"&&typeof window.vfLoadReaderChapter==="function")window.vfLoadReaderChapter();window.scrollTo({top:0,behavior:"smooth"});return true}
 window.navigate=navigate;
 const moreTrigger=$("#mobileMore"),morePanel=$("#mobileMorePanel"),moreBackdrop=$("#mobileMoreBackdrop");
 function toggleMobileMore(force){
@@ -271,8 +298,8 @@ document.addEventListener("keydown",e=>{
  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
 });
-document.addEventListener("click",event=>{const viewButton=event.target.closest("[data-view]");if(viewButton){event.preventDefault();navigate(viewButton.dataset.view);return}const goButton=event.target.closest("[data-go]");if(goButton){event.preventDefault();navigate(goButton.dataset.go)}});
-document.addEventListener("change",event=>{const goal=event.target.closest("[data-reading-goal]");if(!goal)return;readingGoal=Math.min(5,Math.max(1,Number(goal.value)||1));store.set("reading_goal",readingGoal);renderReadingGoal("#homeReadingGoal");renderReadingGoal("#planReadingGoal")});
+document.addEventListener("click",event=>{const monthButton=event.target.closest("[data-history-month]");if(monthButton){const delta=Number(monthButton.dataset.historyMonth)||0;historyMonth.setMonth(historyMonth.getMonth()+delta);renderReadingHistory();return}const viewButton=event.target.closest("[data-view]");if(viewButton){event.preventDefault();navigate(viewButton.dataset.view);return}const goButton=event.target.closest("[data-go]");if(goButton){event.preventDefault();navigate(goButton.dataset.go)}});
+document.addEventListener("change",event=>{const goal=event.target.closest("[data-reading-goal]");if(!goal)return;readingGoal=Math.min(5,Math.max(1,Number(goal.value)||1));store.set("reading_goal",readingGoal);renderReadingGoal("#homeReadingGoal");renderReadingGoal("#planReadingGoal");renderReadingHistory()});
 document.addEventListener("click",async e=>{
  let openRef=e.target.closest("[data-open-ref]");if(openRef){const reference=openRef.dataset.openRef;navigate("reader");if(typeof window.vfOpenReference==="function"){const opened=await window.vfOpenReference(reference);if(!opened)toast("Could not open "+reference+" in the reader")}else{toast("The Bible reader is still loading")}}
  let fav=e.target.closest("[data-fav]");if(fav){

@@ -394,3 +394,32 @@ body.mobile-menu-open{overflow:hidden}
 .plan-reading-goal{margin:0 0 17px}
 body.dark .reading-streak{background:#443923;color:#f0d9a8}
 @media(max-width:520px){.reading-goal-card{padding:16px}.reading-goal-top{align-items:flex-start}.reading-goal-bottom{align-items:flex-start;flex-direction:column}.reading-streak-stats{width:100%}}
+
+
+/* Reading history calendar and recent activity */
+.home-history-link{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 22px;padding:15px 18px;border:1px solid var(--line);border-radius:13px;background:var(--surface)}
+.home-history-link>div{display:grid;gap:4px}.home-history-link strong{font:600 16px 'Playfair Display',serif;color:var(--ink)}.home-history-link span{font-size:11px;color:var(--muted)}
+.history-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0}
+.history-summary article{display:grid;gap:5px;padding:16px;border:1px solid var(--line);border-radius:13px;background:var(--surface)}
+.history-summary strong{font:600 26px 'Playfair Display',serif;color:var(--ink)}.history-summary span{font-size:10px;color:var(--muted)}
+.history-calendar-card,.history-list-card{padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:var(--shadow);margin-bottom:18px}
+.history-calendar-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.history-calendar-heading h2{font:600 23px 'Playfair Display',serif;margin:5px 0;color:var(--ink)}
+.history-month-controls{display:flex;gap:7px}.history-month-controls button{width:36px;height:36px;border:1px solid var(--line);border-radius:9px;background:var(--soft);color:var(--ink);font-size:18px}.history-month-controls button:disabled{opacity:.35;cursor:not-allowed}
+.history-weekdays,.history-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+.history-weekdays{margin-bottom:7px}.history-weekdays span{text-align:center;color:var(--muted);font-size:10px;padding:7px 0}
+.history-calendar-day,.history-calendar-empty{min-height:54px;border-radius:10px}
+.history-calendar-day{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:var(--bg);border:1px solid transparent;color:var(--ink);font-size:12px}
+.history-calendar-day i,.history-dot{display:block;width:6px;height:6px;border-radius:50%;background:#b6b0a4}
+.history-calendar-day.has-reading{background:#f2ead8;border-color:#e5d7b8;color:#59451f}
+.history-calendar-day.goal-met{background:#e1eddf;border-color:#c7ddc3;color:#315a37}
+.history-calendar-day.is-today{outline:2px solid var(--gold);outline-offset:1px}
+.history-calendar-day.goal-met i,.history-dot.goal-met{background:#4f8a58}
+.history-legend{display:flex;gap:17px;flex-wrap:wrap;margin-top:16px}.history-legend span{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:10px}.history-dot.has-reading{background:#b28a3d}
+.history-daily-list{display:grid}.history-day-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line)}.history-day-row:last-child{border-bottom:0}
+.history-day-row>div{display:grid;gap:3px}.history-day-row strong{font-size:12px;color:var(--ink)}.history-day-row small{font-size:9px;color:var(--muted)}
+.history-day-count,.history-day-row b{font-size:10px;color:var(--muted);font-weight:500}.history-day-row b.goal-status-met{color:#4f8a58;font-weight:700}
+.history-privacy-note{font-size:10px;color:var(--muted);margin:0 0 28px}
+body.dark .history-calendar-day.has-reading{background:#413824;border-color:#665431;color:#f0d9a8}
+body.dark .history-calendar-day.goal-met{background:#263b2a;border-color:#3b5b40;color:#c4e0c5}
+@media(max-width:560px){.home-history-link{align-items:flex-start;flex-direction:column}.home-history-link .text-button{padding:0}.history-summary{gap:7px}.history-summary article{padding:12px 10px}.history-summary strong{font-size:22px}.history-summary span{font-size:9px}.history-calendar-card,.history-list-card{padding:14px}.history-weekdays,.history-calendar-grid{gap:4px}.history-calendar-day,.history-calendar-empty{min-height:43px}.history-day-row{grid-template-columns:minmax(0,1fr) auto;gap:5px 10px}.history-day-row b{grid-column:2;justify-self:end}.history-day-count{grid-column:2;justify-self:end}.history-day-row>div{grid-row:1/3}}

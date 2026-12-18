@@ -1,4 +1,4 @@
-const CACHE_NAME = "versefinder-v3-1-daily-reading-goals";
+const CACHE_NAME = "versefinder-v3-2-reading-history";
 const APP_SHELL = ["./", "./index.html", "./styles.css", "./app.js", "./v3.js", "./reader-study.js", "./study.js", "./platform.js", "./manifest.webmanifest", "./icon.svg", "./versefinder-wordmark.svg"];
 const APP_SHELL_URL = new URL("./index.html", self.registration.scope).href;
 const cacheSafeResponse = response => {

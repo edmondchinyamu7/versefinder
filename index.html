@@ -26,6 +26,7 @@
       <button class="nav-item mobile-secondary" data-view="favorites" type="button"><span class="nav-icon" aria-hidden="true">♡</span><span>Saved verses</span><b id="favCount">0</b></button>
       <button class="nav-item mobile-secondary" data-view="journal" type="button"><span class="nav-icon" aria-hidden="true">✎</span><span>Prayer journal</span></button>
       <button class="nav-item mobile-secondary" data-view="plan" type="button"><span class="nav-icon" aria-hidden="true">▤</span><span>Reading plan</span></button>
+      <button class="nav-item mobile-secondary" data-view="history" type="button"><span class="nav-icon" aria-hidden="true">▦</span><span>Reading history</span></button>
       <div class="sidebar-bottom">
         <div class="verse-mini">“Thy word is a lamp unto my feet, and a light unto my path.”<small>PSALM 119:105 · KJV</small></div>
         <button id="themeToggle" class="theme-toggle">☼ <span>Switch appearance</span></button>
@@ -57,6 +58,7 @@
             <article class="dashboard-stat"><span class="stat-icon">✎</span><div><strong id="homeJournalCount">0</strong><span>Journal entries</span></div><button type="button" data-go="journal" aria-label="Open prayer journal">↗</button></article>
           </div>
           <section class="reading-goal-card" id="homeReadingGoal" aria-label="Daily reading goal"></section>
+          <div class="home-history-link"><div><strong>Your reading journey</strong><span>See your calendar, completed days and daily progress.</span></div><button type="button" class="text-button" data-go="history">View history →</button></div>
           <div class="dashboard-focus-grid">
             <article class="dashboard-focus continue-reading">
               <div class="focus-topline"><span class="eyebrow">A STEADY RHYTHM</span><span class="focus-symbol">✧</span></div>
@@ -110,6 +112,18 @@
         <div class="plan-progress"><div><strong id="planProgress">0 of 30 completed</strong><span>Every step counts.</span></div><div class="progress-track"><i id="progressFill"></i></div></div>
         <div id="planDays" class="plan-days"></div>
       </section>
+      <section class="view" id="view-history">
+        <div class="page-intro"><div class="eyebrow">YOUR READING JOURNEY</div><h1>Reading history.</h1><p>Look back at the days you checked off your 30-day reading plan and the goals you reached.</p></div>
+        <section class="history-summary" id="historySummary" aria-live="polite"></section>
+        <section class="history-calendar-card" aria-label="Monthly reading activity calendar">
+          <div class="history-calendar-heading"><div><div class="eyebrow">MONTHLY OVERVIEW</div><h2 id="historyMonthLabel">This month</h2></div><div class="history-month-controls"><button type="button" id="historyPrevMonth" aria-label="Previous month">←</button><button type="button" id="historyNextMonth" aria-label="Next month">→</button></div></div>
+          <div class="history-weekdays" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+          <div class="history-calendar-grid" id="historyCalendar"></div>
+          <div class="history-legend"><span><i class="history-dot has-reading"></i> Reading recorded</span><span><i class="history-dot goal-met"></i> Daily goal reached</span></div>
+        </section>
+        <section class="history-list-card"><div class="section-heading"><div><div class="eyebrow">RECENT ACTIVITY</div><h2>Last 30 days</h2></div></div><div id="historyDailyList" class="history-daily-list"></div></section>
+        <p class="history-privacy-note">This history is stored on this device. It is not synced to an online account.</p>
+      </section>
       <footer>VerseFinder <span>·</span> Made for moments that matter.</footer>
     </main>
   </div>
@@ -122,6 +136,7 @@
       <button type="button" data-view="favorites"><span>♡</span><strong>Saved verses</strong><small>Your personal collection</small></button>
       <button type="button" data-view="journal"><span>✎</span><strong>Prayer journal</strong><small>Your thoughts and prayers</small></button>
       <button type="button" data-view="plan"><span>▤</span><strong>Reading plan</strong><small>Build a daily rhythm</small></button>
+      <button type="button" data-view="history"><span>▦</span><strong>Reading history</strong><small>Your activity calendar</small></button>
     </div>
   </section>
   <div id="toast" class="toast" role="status"></div>
