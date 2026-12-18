@@ -23,7 +23,10 @@ assert.ok(html.includes('src="v3.js"'), "reader script must be loaded");
 assert.ok(html.includes('src="reader-study.js"'), "guided passage study tools must be loaded");
 assert.ok(serviceWorker.includes('"./reader-study.js"'), "guided passage study tools must be cached for offline use");
 assert.ok(serviceWorker.includes('versefinder-v3-0-reader-study'), "reader update must use a fresh service-worker cache version");
-assert.ok(study.includes('"vf_reader_saved_verses"'), "reader-saved verses must be included in portable backups");
+assert.ok(study.includes('"vf_reader_saved_verses"'), "legacy reader-saved verse data must remain restorable from portable backups");
+assert.ok(reader.includes("Selecting a verse only opens the study panel"), "selecting a verse must not save it without the user's action");
+assert.ok(reader.includes('paragraph.setAttribute("role", "group")'), "reader verses must not expose nested interactive controls inside a button role");
+assert.ok(reader.includes("if (readerVerses)"), "guided study must tolerate a reader view without a verse container");
 
 assert.ok(!html.includes("\\n"), "HTML must not contain escaped line-break text");
 assert.equal(manifest.name, "VerseFinder — Discover the Word");

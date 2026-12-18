@@ -52,11 +52,8 @@
     const text = clone.textContent.replace(number, "").trim();
     const reference = heading + ":" + number;
     selected = { reference, text };
-    try {
-      const savedVerses = JSON.parse(localStorage.getItem("vf_reader_saved_verses") || "{}");
-      savedVerses[reference] = { ref: reference, text, topics: ["Bible reader"] };
-      localStorage.setItem("vf_reader_saved_verses", JSON.stringify(savedVerses));
-    } catch {}
+    // Selecting a verse only opens the study panel. It is saved when the
+    // user explicitly chooses “Save verse” through the existing favorites action.
     if (typeof verses !== "undefined" && !verses.some(item => item.ref === reference)) verses.push({ ref: reference, text, topics: ["Bible reader"] });
     reader.querySelectorAll(".reader-verse.study-selected").forEach(item => item.classList.remove("study-selected"));
     paragraph.classList.add("study-selected");
@@ -77,23 +74,27 @@
 
   const makeVersesKeyboardAccessible = () => reader.querySelectorAll(".reader-verse").forEach(paragraph => {
     paragraph.tabIndex = 0;
-    paragraph.setAttribute("role", "button");
+    paragraph.setAttribute("role", "group");
+    paragraph.setAttribute("aria-keyshortcuts", "Enter Space");
     const number = paragraph.querySelector("sup")?.textContent?.trim();
     paragraph.setAttribute("aria-label", "Select verse " + ($("#readerHeading")?.textContent || "") + ":" + number);
   });
-  new MutationObserver(makeVersesKeyboardAccessible).observe($("#readerVerses"), { childList: true });
-  makeVersesKeyboardAccessible();
-  $("#readerVerses").addEventListener("keydown", event => {
+  const readerVerses = $("#readerVerses");
+  if (readerVerses) {
+    new MutationObserver(makeVersesKeyboardAccessible).observe(readerVerses, { childList: true });
+    makeVersesKeyboardAccessible();
+    readerVerses.addEventListener("keydown", event => {
     if ((event.key === "Enter" || event.key === " ") && event.target.matches(".reader-verse")) {
       event.preventDefault();
       selectVerse(event.target);
     }
   });
-  $("#readerVerses").addEventListener("click", event => {
-    const paragraph = event.target.closest(".reader-verse");
-    if (!paragraph || event.target.closest("button")) return;
-    selectVerse(paragraph);
-  });
+    readerVerses.addEventListener("click", event => {
+      const paragraph = event.target.closest(".reader-verse");
+      if (!paragraph || event.target.closest("button")) return;
+      selectVerse(paragraph);
+    });
+  }
   $("#savePassageNote").addEventListener("click", () => {
     if (!selected) return;
     const notes = noteStore();
