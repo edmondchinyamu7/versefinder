@@ -23,7 +23,7 @@ assert.ok(html.includes('rel="manifest"'), "manifest must be linked");
 assert.ok(html.includes('src="v3.js"'), "reader script must be loaded");
 assert.ok(html.includes('src="reader-study.js"'), "guided passage study tools must be loaded");
 assert.ok(serviceWorker.includes('"./reader-study.js"'), "guided passage study tools must be cached for offline use");
-assert.ok(serviceWorker.includes('versefinder-v3-0-reader-study'), "reader update must use a fresh service-worker cache version");
+assert.ok(serviceWorker.includes('versefinder-v3-5-study-tools'), "reader update must use a fresh service-worker cache version");
 assert.ok(study.includes('"vf_reader_saved_verses"'), "legacy reader-saved verse data must remain restorable from portable backups");
 assert.ok(study.includes('"vf_saved_verse_data"'), "saved verse text snapshots must be included in portable backups");
 assert.ok(app.includes('store.get("saved_verse_data",{})'), "reader-saved verse text must be restored after reload");
