@@ -258,16 +258,45 @@ function normalizeReference(input){
 }
 window.vfNormalizeReference=normalizeReference;
 let searchRequest=0;
+let recentSearches=store.get("recent_searches",[]);
+function rememberSearch(value){
+ const query=String(value||"").trim().replace(/\s+/g," ");
+ if(query.length<2)return;
+ recentSearches=[query,...recentSearches.filter(item=>item.toLowerCase()!==query.toLowerCase())].slice(0,6);
+ store.set("recent_searches",recentSearches);
+}
+function renderRecentSearches(){
+ const panel=$("#searchRecent");if(!panel)return;
+ if($("#searchInput").value.trim()||!recentSearches.length){panel.innerHTML="";panel.hidden=true;return}
+ panel.hidden=false;
+ panel.innerHTML='<div class="search-recent-heading"><strong>Recent searches</strong><button type="button" class="text-button" id="clearRecentSearches">Clear history</button></div><div class="search-recent-chips">'+recentSearches.map((item,index)=>'<button type="button" class="search-recent-chip" data-recent-search="'+index+'">'+escapeHtml(item)+'</button>').join("")+'</div>';
+}
+function rankSearchResults(query,items,normalized){
+ const terms=query.toLowerCase().split(/\s+/).filter(Boolean);
+ return items.map((verse,index)=>{
+  const text=verse.text.toLowerCase(),ref=verse.ref.toLowerCase(),topic=(verse.topics||[]).join(" ").toLowerCase(),haystack=text+" "+ref+" "+topic;
+  if(terms.length&&!terms.every(term=>haystack.includes(term)))return null;
+  let score=0;
+  if(query&&text.includes(query))score+=12;
+  if(query&&ref.includes(query))score+=18;
+  if(query&&topic.includes(query))score+=8;
+  for(const term of terms){if(ref.startsWith(term))score+=7;else if(ref.includes(term))score+=5;if(topic.includes(term))score+=4;if(text.includes(term))score+=2}
+  if(normalized&&ref===normalized.toLowerCase())score+=100;
+  return {verse,index,score};
+ }).filter(Boolean).sort((a,b)=>b.score-a.score||a.index-b.index).map(item=>item.verse);
+}
 async function renderSearch(){
  const raw=$("#searchInput").value.trim(),q=raw.toLowerCase(),request=++searchRequest,normalized=normalizeReference(raw);
+ renderRecentSearches();
  if(q&&!bibleLoaded){
   $("#resultsMeta").textContent="Loading the complete KJV library (31,102 verses)…";
   $("#searchResults").innerHTML='<div class="verse-item">Preparing the full Bible search. This may take a moment the first time.</div>';
   try{await loadFullBible()}catch(error){if(request!==searchRequest)return;$("#resultsMeta").textContent="Using the available verse collection";console.warn(error)}
   if(request!==searchRequest)return;
  }
- let found=verses.filter(v=>(!activeTopic||v.topics.includes(activeTopic))&&(!q||v.text.toLowerCase().includes(q)||v.ref.toLowerCase().includes(q)||v.topics.some(t=>t.toLowerCase().includes(q))||!!(normalized&&v.ref.toLowerCase()===normalized.toLowerCase())));
- if(found.length){$("#resultsMeta").textContent=`${found.length} ${found.length===1?'verse':'verses'} found${activeTopic?' in '+activeTopic:''}`;$("#searchResults").innerHTML=found.map(verseCard).join("");return}
+ const matching=verses.filter(v=>!activeTopic||v.topics.includes(activeTopic));
+ const found=q?rankSearchResults(q,matching,normalized):matching;
+ if(found.length){$("#resultsMeta").textContent=`${found.length} ${found.length===1?'verse':'verses'} found${activeTopic?' in '+activeTopic:''} · Most relevant first`;$("#searchResults").innerHTML=found.map(verseCard).join("");return}
  if(normalized&&!activeTopic){
   $("#resultsMeta").textContent=`Looking up ${normalized} in the KJV…`;
   $("#searchResults").innerHTML='<div class="verse-item">Searching the Bible reference…</div>';
@@ -283,8 +312,8 @@ async function renderSearch(){
   }catch(error){if(request!==searchRequest)return;$("#resultsMeta").textContent="No verse found";$("#searchResults").innerHTML='<div class="verse-item">We couldn’t find that reference. Check the book, chapter and verse, or try <strong>John 10:10</strong>.</div>'}
   return;
  }
- $("#resultsMeta").textContent=`${found.length} ${found.length===1?'verse':'verses'} found${activeTopic?' in '+activeTopic:''}`;
- $("#searchResults").innerHTML=found.length?found.map(verseCard).join(""):'<div class="verse-item">No matching verses in the built-in collection. Try a Bible reference such as <strong>John 10:10</strong> to look it up online.</div>';
+ $("#resultsMeta").textContent=found.length?`${found.length} ${found.length===1?'verse':'verses'} found`:"No matching verses";
+ $("#searchResults").innerHTML=found.length?found.map(verseCard).join(""):'<div class="verse-item">No verses contain all those words. Try a shorter phrase, a topic such as <strong>peace</strong>, or a reference such as <strong>John 10:10</strong>.</div>';
 }
 function renderFavorites(){let arr=verses.filter(v=>favorites.includes(v.ref));$("#favoriteResults").innerHTML=arr.length?arr.map(verseCard).join(""):'<div class="verse-item">Your saved verses will appear here. Tap ♡ on any verse to keep it close.</div>';$("#favCount").textContent=favorites.length;renderHomeDashboard()}
 let editingJournalIndex=null;
@@ -365,7 +394,15 @@ document.addEventListener("click",async e=>{
  let edit=e.target.closest("[data-edit-journal]");if(edit){editingJournalIndex=Number(edit.dataset.editJournal);const entry=journal[editingJournalIndex];$("#journalTitle").value=entry.title||"";$("#journalText").value=entry.text||"";$("#journalForm").querySelector("button[type=submit],button").textContent="Update entry →";$("#journalTitle").focus();return}
  let del=e.target.closest("[data-delete]");if(del){journal.splice(+del.dataset.delete,1);store.set("journal",journal);if(editingJournalIndex!==null){editingJournalIndex=null;$("#journalForm").reset();$("#journalForm").querySelector("button[type=submit],button").textContent="Save entry →"}renderJournal();toast("Entry deleted")}
 });
-$("#searchInput").addEventListener("input",renderSearch);$("#clearSearch").onclick=()=>{$("#searchInput").value="";activeTopic="";renderSearch()};
+$("#searchInput").addEventListener("input",renderSearch);
+$("#searchInput").addEventListener("keydown",event=>{if(event.key==="Enter"){rememberSearch($("#searchInput").value);renderRecentSearches()}});
+$("#searchRecent").addEventListener("click",event=>{
+ const clear=event.target.closest("#clearRecentSearches");
+ if(clear){recentSearches=[];store.set("recent_searches",[]);renderRecentSearches();return}
+ const chip=event.target.closest("[data-recent-search]");
+ if(chip){const query=recentSearches[Number(chip.dataset.recentSearch)];if(query){$("#searchInput").value=query;rememberSearch(query);renderSearch()}}
+});
+$("#clearSearch").onclick=()=>{$("#searchInput").value="";activeTopic="";renderSearch()};
 $("#newDaily").onclick=()=>{let v=verses[Math.floor(Math.random()*verses.length)];$("#dailyCard").innerHTML=`<div class="verse-text">${escapeHtml(v.text)}</div><div class="verse-ref">${escapeHtml(v.ref.toUpperCase())} · KJV</div><div class="verse-actions"><button class="action-button ${favorites.includes(v.ref)?'saved':''}" data-fav="${escapeHtml(v.ref)}">${favorites.includes(v.ref)?'♥ Saved':'♡ Save verse'}</button><button class="action-button" data-copy="${escapeHtml(v.ref)}">▢ Copy</button><button class="action-button" data-share="${escapeHtml(v.ref)}">↗ Share</button></div>`};
 $("#journalForm").addEventListener("submit",e=>{e.preventDefault();let title=$("#journalTitle").value.trim(),text=$("#journalText").value.trim();if(!text){toast("Write a reflection first");return}if(editingJournalIndex!==null){const previous=journal[editingJournalIndex];journal[editingJournalIndex]={...previous,title,text,updated:new Date().toLocaleDateString()};editingJournalIndex=null;toast("Journal entry updated")}else{journal.unshift({title,text,date:new Date().toLocaleDateString()});toast("Journal entry saved")}store.set("journal",journal);e.target.reset();e.target.querySelector("button").textContent="Save entry →";renderJournal()});
 function toggleTheme(){document.body.classList.toggle("dark");const dark=document.body.classList.contains("dark");store.set("dark",dark);["#themeToggle","#headerTheme"].forEach(selector=>{const button=$(selector);if(button)button.setAttribute("aria-pressed",String(dark))})}

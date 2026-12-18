@@ -682,3 +682,14 @@ button,.icon-button,.history-month-controls button{
 .plan-learning-steps p strong{color:var(--ink);font-family:inherit;font-size:11px}
 .plan-learning-steps .action-button{margin-top:5px}
 @media(max-width:560px){.plan-next-reading{align-items:stretch;flex-direction:column;padding:17px}.plan-next-reading .primary-button{width:100%}.plan-day{gap:10px}.plan-day .day-ref{font-size:9px}}
+
+/* Phase 14 — advanced scripture discovery and recent search shortcuts */
+.search-recent{margin:0 0 16px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.search-recent[hidden]{display:none}
+.search-recent-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.search-recent-heading strong{font-size:11px;color:var(--ink)}
+.search-recent-heading .text-button{font-size:10px}
+.search-recent-chips{display:flex;flex-wrap:wrap;gap:8px}
+.search-recent-chip{min-height:36px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);font-size:11px}
+.search-recent-chip:hover{border-color:var(--gold);background:var(--soft)}
+@media(max-width:560px){.search-recent{padding:12px}.search-recent-chip{min-height:40px}}
